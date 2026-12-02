@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>九星用神計算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで精確な暦の道具。断定より根拠を見せる。
+   IDEA: 古い暦の「方鑑図」の一枚。五行の環に三つの命星が座り、剋の線を一本断つ星が光る。
+   PICTURE: 五行の五角形（相生の環＋相剋の星形）に本命・月命・日命を置き、剋の流れと用神を示す図。
+   COLOUR and TYPE: 白地／夜は墨紺。朱を主張色、五行色は図の中だけ。見出しは明朝、本文は角ゴシック。
+   LAYOUT: 上段に入力と大きな結果、右に図。下に判定の手順表と注意書き。600px以下は縦積み。 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#12141c);--ink:light-dark(#1b1d24,#e9e7e1);--mute:light-dark(#5d616c,#a3a6ae);--line:light-dark(#d9d9d4,#2c2f3a);--card:light-dark(#ffffff,#191c26);--shu:#d23c1e;
+--wood:#2f7d4a;--fire:#d23c1e;--earth:#b07d22;--metal:light-dark(#6f7480,#b9bcc4);--water:light-dark(#2b4c8c,#6f93d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Shippori Mincho B1",serif}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-size:24px;margin:0 0 12px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,44px);align-items:start}
+form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+input{font-size:16px;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.seg{display:flex;gap:8px}.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--shu);border-color:var(--shu);color:#fff}
+.result{margin-top:18px}
+.result .k{font-size:14px;color:var(--mute)}
+.big{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1.05;color:var(--shu);margin:2px 0 6px}
+.big.none{color:var(--mute);font-size:clamp(28px,4vw,36px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;background:var(--card)}
+.chip b{font-weight:700}
+.fig{position:relative;aspect-ratio:1/1;max-width:560px;width:100%;margin-inline:auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:400;font-size:13px}
+.warn{border-left:3px solid var(--shu);padding:8px 12px;background:var(--card);margin:12px 0;font-size:14px}
+.notes{color:var(--mute);font-size:14px;max-width:75ch}
+.notes li{margin:6px 0}
+.luckwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:28px}.luckwrap:empty{display:none}
+.luck{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 14px;margin:0}
+.luck dt{color:var(--mute);font-size:14px}.luck dd{margin:0}
+.acc{border-bottom:1px solid var(--line)}.acc summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-family:"Shippori Mincho B1",serif;font-size:18px}.acc .luck{padding:4px 0 16px}
+@media(max-width:600px){.luck{grid-template-columns:minmax(0,1fr)}.luck dd{margin-bottom:6px}}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.row{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.glow{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<div class="band">
+<h1>九星用神計算</h1>
+<p class="lead">生年月日から本命星・月命星・日命星を出し、「剋の根本を剋す」「候補が複数なら本人と逆の性別の星」というルールで九星用神を判定します。</p>
+<div class="top">
+<div>
+<form id="f">
+<div class="row">
+<label>生年月日<input type="date" id="d" value="1982-06-22" min="1900-01-01" max="2100-12-31" required></label>
+<label>出生時刻（任意）<input type="time" id="t" value="16:14"></label>
+</div>
+<div><span style="font-size:14px;color:var(--mute)">性別</span>
+<div class="seg" role="group" aria-label="性別"><button type="button" id="gm" aria-pressed="true">男性</button><button type="button" id="gf" aria-pressed="false">女性</button></div></div>
+</form>
+<div class="result" id="res" aria-live="polite"></div>
+</div>
+<div class="fig" id="fig"><svg id="svg" viewBox="0 0 500 500" role="img" aria-label="五行の相生と相剋の図"></svg></div>
+</div>
+</div>
+<div class="band" style="padding-top:0">
+<section id="luck" class="luckwrap"></section>
+<h2>判定の手順</h2>
+<table class="stack" id="steps"><thead><tr><th>手順</th><th>内容</th><th>結果</th></tr></thead><tbody></tbody></table>
+<div id="warns"></div>
+<h2 style="margin-top:28px">九星別の開運リスト</h2>
+<div id="all"></div>
+<h2 style="margin-top:28px">このツールの前提</h2>
+<ul class="notes">
+<li>本命星は立春、月命星は各月の節入りで切り替えます。節入りの時刻は簡易天文計算（誤差は数分程度）で出しています。節入り当日生まれは、出生時刻で星が変わることがあります。</li>
+<li>日命星は、冬至・夏至に最も近い甲子日を陽遁・陰遁の始まりとする方式です。閏（置閏）の扱いが異なる暦では、切替前後の日で星がずれることがあります。</li>
+<li>男の星は一白・三碧・六白・八白、女の星は二黒・四緑・七赤・九紫とし、五黄は用神から外しています。</li>
+<li>剋すべき星が二つあるときは、本人と同じ性別の星をターゲットにし、それを剋す星のうち逆の性別の星を取ります。三つとも五黄土星のときは、男性は四緑木星、女性は三碧木星とします。</li><li>本命星を剋す星がないときは「生じる星を生じるもの」を用神とします。本命星が月命星・日命星を生じている場合は、本命星を生じる五行を取ります。本命星が生じられているだけの場合は、生じている星をさらに生じる五行を取ります（この場合は推定適用）。</li><li>剋も生もない場合（本命星が他を剋しているだけ、または比和のみ）は「該当なし」と表示し、参考として最大吉方を示します。</li>
+<li>開運リストは、提供いただいた資料の内容をそのまま載せています（五黄土星は資料にないため載せていません）。</li><li>判定ルールは伝聞に基づくもので、高島正龍『気学用神論』の原典の手順とは照合していません。</li>
+</ul>
+</div>
+<script>
+{
+// ---- astronomy (Meeus low precision) ----
+function jdFromUTC(ms){return ms/86400000+2440587.5}
+function sunLon(jd){const T=(jd-2451545)/36525,r=Math.PI/180;
+ const L0=280.46646+36000.76983*T+0.0003032*T*T,M=(357.52911+35999.05029*T-0.0001537*T*T)*r;
+ const C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(M)+(0.019993-0.000101*T)*Math.sin(2*M)+0.000289*Math.sin(3*M);
+ const om=(125.04-1934.136*T)*r;return(((L0+C-0.00569-0.00478*Math.sin(om))%360)+360)%360}
+function jstMs(y,m,d,h=0,mi=0){return Date.UTC(y,m-1,d,h-9,mi)}
+function crossTime(target,startMs){// ms of crossing after startMs (within ~40 days)
+ let a=startMs,b=startMs+40*864e5;const f=ms=>{let x=sunLon(jdFromUTC(ms))-target;x=((x+540)%360)-180;return x};
+ // step daily to bracket
+ let t=a,ft=f(t);for(let i=0;i<41;i++){const t2=t+864e5,f2=f(t2);if(ft<0&&f2>=0){a=t;b=t2;break}t=t2;ft=f2}
+ for(let i=0;i<40;i++){const mid=(a+b)/2;if(f(mid)<0)a=mid;else b=mid}return b}
+function jstDateOf(ms){const d=new Date(ms+9*36e5);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]}
+// ---- calendar ----
+function jdn(y,m,d){return Math.floor(Date.UTC(y,m-1,d)/864e5)+2440588}
+const ANCH=jdn(1982,6,22),ANCH_I=12; // 丙子
+function gzIdx(j){return(((j-ANCH+ANCH_I)%60)+60)%60}
+const G='甲乙丙丁戊己庚辛壬癸',Z='子丑寅卯辰巳午未申酉戌亥';
+function nearestKasshi(j){let best=null;for(let k=-31;k<=31;k++){if(gzIdx(j+k)===0&&(best===null||Math.abs(k)<Math.abs(best)))best=k}return j+best}
+function switchPoint(year,type){// type 90 夏至 or 270 冬至 ; return {j,yang}
+ const start=jstMs(year,type===90?6:12,1);const t=crossTime(type,start);const [y,m,d]=jstDateOf(t);
+ return{j:nearestKasshi(jdn(y,m,d)),yang:type===270}}
+function dayStar(y,m,d){const j=jdn(y,m,d);const pts=[switchPoint(y-1,90),switchPoint(y-1,270),switchPoint(y,90),switchPoint(y,270)].filter(p=>p.j<=j).sort((a,b)=>b.j-a.j);
+ const p=pts[0],n=j-p.j;return p.yang?1+(n%9):9-(n%9)}
+function honmei(y){const r=(11-(y%9))%9;return r===0?9:r}
+function stars(y,m,d,h=12,mi=0){const ms=jstMs(y,m,d,h,mi);const lam=sunLon(jdFromUTC(ms));
+ const mi_=Math.floor((((lam-315)%360)+360)%360/30);// 0=寅
+ let yy=y;if(m<=2&&mi_>=10)yy=y-1;const hon=honmei(yy);
+ const base={1:8,4:8,7:8,2:2,5:2,8:2,3:5,6:5,9:5}[hon];let gs=((base-mi_)%9+9)%9;if(gs===0)gs=9;
+ return{hon,getsu:gs,nichi:dayStar(y,m,d),sekki:mi_,yy}}
+
+
+const N=['','一白水星','二黒土星','三碧木星','四緑木星','五黄土星','六白金星','七赤金星','八白土星','九紫火星'];
+const EL=['','水','土','木','木','土','金','金','土','火'];
+const SEX=['','男','女','男','女','','男','女','男','女'];
+const KEY={'木':'wood','火':'fire','土':'earth','金':'metal','水':'water'};
+const KOKU={'木':'土','土':'水','水':'火','火':'金','金':'木'};// X剋Y
+const SEI={'木':'火','火':'土','土':'金','金':'水','水':'木'};
+const ATT=e=>Object.keys(KOKU).find(k=>KOKU[k]===e);
+const PAL=['','坎宮','坤宮','震宮','巽宮','中宮','乾宮','兌宮','艮宮','離宮'];
+const SEKKI=['寅','卯','辰','巳','午','未','申','酉','戌','亥','子','丑'];
+const LUCK={"1": [["ラッキーカラー", "黒"], ["ラッキーナンバー", "1と6（特に1）"], ["ラッキーフード", "豚肉、塩辛いもの、水（硬水）"], ["ラッキープレイス", "水族館、河川、温泉"], ["ラッキーアイテム", "表面がデコボコしているもの"], ["ラッキーアクション", "涙を流す（哀しむ）こと、寝ること、瞑想すること、飲むこと、書くこと、仲介"], ["住むのに良い場所", "水辺、繁華街（夜の街）など、水辺に関係あるところ"], ["名前に使うと良い", "ハ・マ行から始まる名前"]], "2": [["ラッキーカラー", "黄色・茶色（褐色）"], ["ラッキーナンバー", "5と0（特に0）"], ["ラッキーフード", "穀物、蕎麦、餅、芋、ねりもの"], ["ラッキープレイス", "田舎、住宅街"], ["ラッキーアイテム", "布、四角いもの"], ["ラッキーアクション", "コツコツ働く、思考する"], ["住むのに良い場所", "田舎、住宅街"], ["名前に使うと良い", "ア・ヤ・ワ行から始まる名前"]], "3": [["ラッキーカラー", "青（緑）"], ["ラッキーナンバー", "3と8（特に3）"], ["ラッキーフード", "フライ、酢の物、柑橘類"], ["ラッキープレイス", "賑やかな場所、林、森"], ["ラッキーアイテム", "楽器、花火、縦長のもの"], ["ラッキーアクション", "声を出すこと、驚くこと、新しいものに飛びつくこと"], ["住むのに良い場所", "繁華街（ガヤガヤしているような場所）、林、森の傍"], ["名前に使うと良い", "カ行から始まる名前"]], "4": [["ラッキーカラー", "青（緑）"], ["ラッキーナンバー", "3と8（特に8）"], ["ラッキーフード", "麺類、にんにく、ネギ、ニラ"], ["ラッキープレイス", "神社、遠方"], ["ラッキーアイテム", "長いもの（紐、糸）、ヘビ、うなぎ、蝶"], ["ラッキーアクション", "整理整頓、旅行、商売、世話を焼く"], ["住むのに良い場所", "メイン道路沿い、風通しがいいところ"], ["名前に使うと良い", "カ行から始まる名前"]], "6": [["ラッキーカラー", "白"], ["ラッキーナンバー", "4と9（特に9）"], ["ラッキーフード", "辛いもの、個別包装されたもの、果実（メロン・西瓜・りんご等）"], ["ラッキープレイス", "神社、仏閣、高台"], ["ラッキーアイテム", "宝石、貴金属"], ["ラッキーアクション", "高級なものを選ぶ、上品でいること、施すこと"], ["住むのに良い場所", "高級住宅街、官公庁近く、高台、競輪場や競馬場、競艇場の近く"], ["名前に使うと良い", "サ行から始まる名前"]], "7": [["ラッキーカラー", "白"], ["ラッキーナンバー", "4と9（特に4）"], ["ラッキーフード", "羊肉、甘い物"], ["ラッキープレイス", "カラオケ、飲み会、パーティー、みんなと楽しめる場所"], ["ラッキーアイテム", "小さな丸いもの（指輪等）"], ["ラッキーアクション", "笑う、楽しむ、喋る、遊ぶ、飲み食い"], ["住むのに良い場所", "湖のほとり、飲食店街、賑やかな場所（商売繁盛している繁華街）"], ["名前に使うと良い", "サ行から始まる名前"]], "8": [["ラッキーカラー", "黄色（明るい黄色、鮮やかな黄色）、茶色（明るい茶色）"], ["ラッキーナンバー", "5と0（特に5）"], ["ラッキーフード", "牛肉、非常用食料、キャラメル"], ["ラッキープレイス", "高い所、山頂、ホテル、旅館、ターミナル"], ["ラッキーアイテム", "サイコロ、牙、テーブル、机"], ["ラッキーアクション", "模様替え（家具の配置換え）、小銭貯金、ストレッチ、指を使う遊び"], ["住むのに良い場所", "高い所、ターミナルになる場所"], ["名前に使うと良い", "ア・ヤ・ワ行から始まる名前"]], "9": [["ラッキーカラー", "朱（赤）、紫"], ["ラッキーナンバー", "2と7（特に2）"], ["ラッキーフード", "苦いもの、海苔、干物、甲殻類、すっぽん、卵、貝類"], ["ラッキープレイス", "映画館、博物館、美術館、図書館、VR"], ["ラッキーアイテム", "アクセサリー、眼鏡、花、マッチ、ライター、金魚、熱帯魚"], ["ラッキーアクション", "派手で居ること、美しくなること"], ["住むのに良い場所", "学校の近く、裁判所の近く、役所の近く、都会、花屋やアパレルショップなどの近く"], ["名前に使うと良い", "タ・ナ・ラ行から始まる名前"]]};
+const SHO={1:'柔軟・知恵・水辺・夜・人と人をつなぐ',2:'大地・母・育成・地道な継続・補佐',3:'発展・音・新しい始まり・行動',4:'信用・縁・遠方・整える・風',6:'天・権威・決断・大きな組織',7:'喜び・飲食・話術・金銭',8:'山・蓄積・変化・継承・不動産',9:'知性・美・表舞台・発見'};
+let sex='男';
+document.getElementById('all').innerHTML=[1,2,3,4,6,7,8,9].map(k=>`<details class="acc"><summary>${N[k]}</summary><dl class="luck">${LUCK[k].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>`).join('');
+const $=id=>document.getElementById(id);
+function rel(a,b){if(a===b)return'比和';if(SEI[a]===b)return a+'生'+b;if(SEI[b]===a)return b+'生'+a;if(KOKU[a]===b)return a+'剋'+b;return b+'剋'+a}
+function keisha(hon,getsu){if(hon===getsu)return'中宮傾斜（流派で扱いが異なります）';
+
+ for(let p=1;p<=9;p++){if(p===5)continue;const o={6:1,7:2,8:3,9:4,1:5,2:6,3:7,4:8}[p];let s=((getsu-1+o)%9)+1;if(s===hon)return PAL[p]}}
+function saidai(hon,getsu){const eh=EL[hon],eg=EL[getsu],ok=(a,b)=>a===b||SEI[a]===b||SEI[b]===a;
+ const r=[];for(let s=1;s<=9;s++){if(s===5||s===hon||s===getsu)continue;if(ok(EL[s],eh)&&ok(EL[s],eg))r.push(s)}return r}
+function calc(){
+ const v=$('d').value;if(!/^\d{4}-\d\d-\d\d$/.test(v))return;
+ const [y,m,d]=v.split('-').map(Number);const tv=$('t').value||'12:00';const [hh,mm]=tv.split(':').map(Number);
+ const s=stars(y,m,d,hh,mm);const hon=s.hon,gs=s.getsu,ni=s.nichi;
+ const eh=EL[hon],eg=EL[gs],en=EL[ni];
+ const attE=ATT(eh);const attackers=[[gs,'月命星'],[ni,'日命星']].filter(([x])=>EL[x]===attE);
+ let yojin=null,cands=[],useE=null;const steps=[];
+ steps.push(['1. 三つの星',`本命 ${N[hon]}／月命 ${N[gs]}／日命 ${N[ni]}`,`${eh}・${eg}・${en}`]);
+ steps.push(['2. 星どうしの関係',`本命と月命：${rel(eh,eg)}／本命と日命：${rel(eh,en)}／月命と日命：${rel(eg,en)}`,'']);
+ if(attackers.length){
+  steps.push(['3. 本命星を剋す星',attackers.map(a=>a[1]+'の'+N[a[0]]).join('、'),`${attE}剋${eh}`]);
+  const aStars=[...new Set(attackers.map(a=>a[0]))];
+  if(aStars.length>1){const tg=aStars.find(x=>SEX[x]===sex);steps.push(['3-2. 剋すべき星が二つ',aStars.map(x=>N[x]+'（'+(SEX[x]||'陰陽なし')+'）').join('、'),tg?`本人と同じ${sex}の星 ${N[tg]} をターゲットにする`:'性別で絞れないため、次の手順で決める'])}
+  useE=ATT(attE);steps.push(['4. 剋の根本を剋す',`${attE}を剋す五行`,`${useE}剋${attE} → ${useE}`]);
+  cands=[1,2,3,4,6,7,8,9].filter(x=>EL[x]===useE);
+  if(cands.length>1){const want=sex==='男'?'女':'男';yojin=cands.find(x=>SEX[x]===want);
+   steps.push(['5. 候補が複数',cands.map(x=>N[x]+'（'+SEX[x]+'）').join('、'),`本人が${sex}性なので${want}の星 → ${N[yojin]}`])}
+  else{yojin=cands[0];steps.push(['5. 候補',N[yojin],'候補が一つなので性別の判定は不要'])}
+ }else if(!(hon===5&&gs===5&&ni===5)&&(()=>{const others=[[gs,'月命星'],[ni,'日命星']];
+   const leak=others.filter(([x])=>SEI[eh]===EL[x]);const feed=others.filter(([x])=>SEI[EL[x]]===eh);
+   let src=null,srcName='';if(leak.length){src=eh;srcName='本命星の'+N[hon]+'（'+eh+'生'+EL[leak[0][0]]+'）'}
+   else if(feed.length){src=EL[feed[0][0]];srcName=feed.map(a=>a[1]+'の'+N[a[0]]).join('、')+'（'+src+'生'+eh+'）※推定適用'}
+   if(!src)return false;
+   steps.push(['3. 本命星を剋す星','月命星・日命星に本命星を剋す星がありません','生の関係で判定']);
+   steps.push(['4. 生じる星',srcName,src]);
+   useE=Object.keys(SEI).find(k=>SEI[k]===src);
+   steps.push(['5. 生じる星を生じるもの',`${src}を生じる五行`,`${useE}生${src} → ${useE}`]);
+   cands=[1,2,3,4,6,7,8,9].filter(x=>EL[x]===useE);
+   if(cands.length>1){const want=sex==='男'?'女':'男';yojin=cands.find(x=>SEX[x]===want);
+    steps.push(['6. 候補が複数',cands.map(x=>N[x]+'（'+SEX[x]+'）').join('、'),`本人が${sex}性なので${want}の星 → ${N[yojin]}`])}
+   else{yojin=cands[0];steps.push(['6. 候補',N[yojin],'候補が一つなので性別の判定は不要'])}
+   return true})()){
+ }else if(hon===5&&gs===5&&ni===5){yojin=sex==='男'?4:3;
+  steps.push(['3. 本命星を剋す星','三つとも五黄土星で、剋も陰陽もありません','—']);
+  steps.push(['4. 五黄のみの場合',`陰陽で決められないため、${sex}性は${sex==='男'?'四緑':'三碧'}を取る`,N[yojin]])}
+ else{steps.push(['3. 本命星を剋す星','月命星・日命星に本命星を剋す星がありません','このルールでは用神が立ちません'])}
+ const sd=saidai(hon,gs);
+ $('res').innerHTML=(yojin?`<div class="k">九星用神</div><div class="big">${N[yojin]}</div><div>ラッキーアクション：${LUCK[yojin][5][1]}</div>`:`<div class="k">九星用神</div><div class="big none">該当なし</div><div>本命星との間に剋も生もないため、このルールの対象外です。</div>`)+
+ `<div class="chips"><span class="chip">本命 <b>${N[hon]}</b></span><span class="chip">月命 <b>${N[gs]}</b></span><span class="chip">日命 <b>${N[ni]}</b></span><span class="chip">傾斜 <b>${keisha(hon,gs)}</b></span></div>`+
+ `<div class="k">参考：最大吉方（本命・月命の両方と相生・比和）　${sd.length?sd.map(x=>N[x]).join('・'):'なし'}</div>`;
+ $('luck').innerHTML=yojin?`<h2>${N[yojin]}の開運リスト</h2><dl class="luck">${LUCK[yojin].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:'';
+ $('steps').tBodies[0].innerHTML=steps.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+ // warnings near boundaries
+ const w=[];const ms=jstMs(y,m,d,hh,mm);const lam=sunLon(jdFromUTC(ms));const dist=Math.abs(((lam-315)%30+30)%30);const near=Math.min(dist,30-dist);
+ if(near<1.2)w.push(`節入り（${SEKKI[s.sekki]}月の境目）の前後1日ほどに生まれています。出生時刻によって月命星${(s.sekki===0||s.sekki===11)?'・本命星':''}が変わる可能性があります。`);
+ if(!$('t').value)w.push('出生時刻が未入力のため、正午として計算しています。');
+ $('warns').innerHTML=w.map(x=>`<p class="warn">${x}</p>`).join('');
+ draw(hon,gs,ni,attE,attackers.length>0,useE);
+ try{localStorage.setItem('yojin',JSON.stringify({d:v,t:$('t').value,sex}))}catch(e){}
+}
+function draw(hon,gs,ni,attE,hasAtt,useE){
+ const svg=$('svg');const order=['火','土','金','水','木'];const C=250,R=170;const P={};
+ order.forEach((e,i)=>{const a=(-90+i*72)*Math.PI/180;P[e]=[C+R*Math.cos(a),C+R*Math.sin(a)]});
+ const col=e=>`var(--${KEY[e]})`;let h='';
+ h+=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+ h+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+ const line=(a,b,st,w,extra='')=>{const [x1,y1]=P[a],[x2,y2]=P[b];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),k=46/L;
+  return`<line x1="${x1+dx*k}" y1="${y1+dy*k}" x2="${x2-dx*k}" y2="${y2-dy*k}" stroke="${st}" stroke-width="${w}" marker-end="url(#ar)" ${extra}/>`};
+ Object.keys(KOKU).forEach(a=>{h+=line(a,KOKU[a],'var(--line)',1.5)});
+ if(hasAtt){h+=line(attE,EL[hon],'var(--shu)',4);h+=line(useE,attE,col(useE),5,'class="glow"')}
+ order.forEach(e=>{const [x,y]=P[e];const on=e===useE&&hasAtt;
+  h+=`<circle cx="${x}" cy="${y}" r="40" fill="var(--card)" stroke="${col(e)}" stroke-width="${on?6:2.5}"/>`;
+  h+=`<text x="${x}" y="${y+12}" text-anchor="middle" font-size="34" font-family="Shippori Mincho B1,serif" fill="${col(e)}" font-weight="800">${e}</text>`});
+ const tags={};[[hon,'本'],[gs,'月'],[ni,'日']].forEach(([s,t])=>{(tags[EL[s]]=tags[EL[s]]||[]).push(t)});
+ Object.entries(tags).forEach(([e,ts])=>{const [x,y]=P[e];const dx=x-C,dy=y-C,L=Math.hypot(dx,dy);const bx=x+dx/L*66,by=y+dy/L*66;
+  ts.forEach((t,i)=>{const ox=(i-(ts.length-1)/2)*34;h+=`<circle cx="${bx+ox}" cy="${by}" r="15" fill="var(--ink)"/><text x="${bx+ox}" y="${by+6}" text-anchor="middle" font-size="16" fill="var(--bg)" font-weight="700">${t}</text>`})});
+ svg.innerHTML=h;
+}
+try{const sv=JSON.parse(localStorage.getItem('yojin')||'null');if(sv){$('d').value=sv.d;$('t').value=sv.t;sex=sv.sex}}catch(e){}
+const setSex=s=>{sex=s;$('gm').setAttribute('aria-pressed',s==='男');$('gf').setAttribute('aria-pressed',s==='女');calc()};
+$('gm').addEventListener('click',()=>setSex('男'));$('gf').addEventListener('click',()=>setSex('女'));
+$('d').addEventListener('input',calc);$('t').addEventListener('input',calc);$('f').addEventListener('submit',e=>e.preventDefault());
+setSex(sex);
+}
+</script></body></html>
