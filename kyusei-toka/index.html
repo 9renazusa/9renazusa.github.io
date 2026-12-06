@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="九星気学の暦・方位と恋愛相談の実践計画を一つの鑑定書にまとめるオフラインツール。">
+<title>九星桃花術｜鑑定室</title>
+<style>
+:root{color-scheme:light;--ink:#302439;--muted:#6a5a6c;--plum:#442449;--wine:#842b52;--paper:#fffaf6;--line:#e7d9de;--green:#285842;--rose:#f7e8ed}
+*{box-sizing:border-box}body{margin:0;background:#f6efed;color:var(--ink);font:15px/1.7 "Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+h1,h2,h3{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;line-height:1.3;margin:0}h1{font-size:clamp(40px,7vw,76px);letter-spacing:.085em}h2{font-size:27px}h3{font-size:20px}p{margin:.7em 0}a{color:var(--wine)}[hidden]{display:none!important}
+header{background:radial-gradient(ellipse at 95% 18%,#743955 0,transparent 53%),linear-gradient(115deg,#35213f,#50294f);color:#fff5f6;border-bottom:4px solid #d692aa}.hero{position:relative;max-width:1232px;margin:auto;padding:49px 30px 54px;overflow:hidden}.hero p{color:#f3dce5;max-width:36em;margin:14px 0 0}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;color:#f3b6ce;margin-bottom:11px}.seal{position:absolute;right:54px;top:32px;width:147px;height:147px;border:1px solid #e4a6bf86;border-radius:50%;display:grid;place-items:center;font:42px "Yu Mincho",serif;color:#f3c9d7;box-shadow:inset 0 0 0 9px #ffffff08;transform:rotate(-12deg)}
+main{max-width:1232px;margin:0 auto;padding:28px 30px 55px;display:grid;grid-template-columns:minmax(290px,352px) minmax(0,1fr);gap:24px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:23px;box-shadow:0 5px 19px #39223c09;min-width:0}.right{display:grid;gap:18px}.sub{font-size:13px;color:var(--muted)}label{display:block;font-size:13px;font-weight:700;margin-bottom:10px}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;min-width:0;border:1px solid #d6c4cf;border-radius:8px;background:#fffcfb;color:var(--ink);padding:8px 9px;display:block}label span{font-weight:400;color:var(--muted)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.group{border:0;padding:0;margin:14px 0 0;min-width:0}legend{font-weight:bold;color:var(--wine);margin-bottom:6px}button{border:1px solid var(--wine);border-radius:8px;padding:8px 13px;background:var(--wine);color:white;font-weight:700;cursor:pointer}.secondary{background:#fffbfa;color:var(--wine)}button:hover{filter:brightness(.91)}:focus-visible{outline:3px solid #b35f85;outline-offset:2px}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}.empty{min-height:245px;display:grid;align-content:center}.pills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.pill{padding:4px 10px;border-radius:20px;background:var(--rose);font-weight:700;color:#71274d;font-size:13px}.alert{border-left:4px solid #9b5530;background:#fff0df;padding:8px 12px;white-space:pre-line;margin:10px 0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px 19px}.metric{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13px}.metric meter{grid-column:1/-1;width:100%;height:13px;accent-color:var(--wine)}.board-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px}.cell{background:#f3edf1;border-radius:7px;padding:6px 2px;min-height:77px;text-align:center;overflow-wrap:anywhere}.cell b,.cell span,.cell small{display:block}.cell span{font-size:12px}.cell small{font-size:10px;line-height:1.45}.good{background:#e4f0e6;color:#224e38}.bad{background:#f8e3e7;color:#772842}.center{background:#4b2b50;color:#fff7fc}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;vertical-align:top;padding:7px;border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:700;color:var(--wine)}details{margin-top:13px}details li{margin-top:5px}textarea{resize:vertical;line-height:1.75}#report{min-height:250px}.plan{padding-left:2em}.plan li{padding:3px 0}.plan time{font-variant-numeric:tabular-nums;color:var(--wine);margin-right:.6em}.prescription{border-top:1px solid var(--line);padding-top:11px;margin-top:12px}.help{grid-column:1/-1}#status{min-height:1.5em}
+@media(max-width:880px){main{grid-template-columns:1fr;max-width:690px}.seal{right:32px}}@media(max-width:500px){.hero{padding:32px 17px}.seal{display:none}main{padding:14px 12px 30px;gap:12px}.card{padding:15px}.board-wrap{grid-template-columns:1fr}.metrics{gap:8px 14px}}
+</style>
+</head>
+<body>
+<header><div class="hero"><div class="eyebrow">恋愛鑑定支援</div><h1>九星桃花術</h1><p>生年月日と相談の目的から、九星の鑑定、方位の確認、30日間の実践計画を一つにまとめます。</p><div class="seal" aria-hidden="true">桃 花</div></div></header>
+<main>
+<section class="card" aria-labelledby="input-title">
+<h2 id="input-title">鑑定条件</h2><p class="sub">入力と計算はこの端末内で完結します。</p>
+<form id="form" autocomplete="off">
+<fieldset class="group"><legend>出生情報</legend>
+<label>生年月日 <input id="birth" type="date" min="1900-01-01" max="2099-12-31" required></label>
+<div class="pair"><label>出生時刻 <span>任意</span><input id="birthtime" type="time"></label><label>出生時のUTC差 <input id="zone" type="text" value="+09:00" required pattern="[+\-][0-9]{2}:[0-9]{2}" placeholder="+09:00"></label></div>
+<p class="sub">出生地の当時の現地時刻とUTC差を入力します。日本標準時は +09:00。夏時間があった場合は当時の差を入力してください。</p>
+</fieldset>
+<fieldset class="group"><legend>相談と基準日</legend>
+<label>相談目的<select id="goal"></select></label>
+<label>呼び名 <span>任意</span><input id="client" maxlength="60" placeholder="例　花さん"></label>
+<div class="pair"><label>基準日（JST）<input id="date" type="date" min="1900-01-01" max="2099-12-02" required></label><label>基準時刻（JST）<input id="time" type="time" value="12:00" required></label></div>
+</fieldset>
+<details id="override"><summary>境界の確認後に手動指定する</summary>
+<p class="sub">暦と時刻の照合で前後が確認できた場合に使用します。節入り候補がある入力にのみ適用します。</p>
+<label>出生の節入り前後<select id="birthside"><option value="">自動判定</option><option value="0">確認済み・節入り前</option><option value="1">確認済み・節入り後</option></select></label>
+<label>基準日の節入り前後<select id="dateside"><option value="">自動判定</option><option value="0">確認済み・節入り前</option><option value="1">確認済み・節入り後</option></select></label>
+</details>
+<div class="buttons"><button type="submit">鑑定を作成</button><button class="secondary" id="sample" type="button">サンプル</button></div>
+<p id="form-message" class="sub" role="status"></p>
+</form>
+</section>
+<div class="right">
+<section class="card empty" id="empty"><h2>鑑定結果</h2><p>生年月日と相談目的を入力し、「鑑定を作成」を押してください。</p></section>
+<section class="card" id="boundary" hidden aria-live="polite"><h2>節入りの確認</h2><div id="boundary-text"></div></section>
+<div class="right" id="results" hidden>
+<section class="card"><h2>九星恋愛バランス</h2><div id="stars" class="pills"></div><p class="sub" id="birth-source"></p><div id="metrics" class="metrics"></div><p id="balance-copy"></p><details><summary>配点方法</summary><p class="sub">独自の象意配点です。各軸は1〜5。基礎値1に、本命星の主象意を2点、関連象意を1点、月命星の主象意を1点加算します。相談目的は配点に加えません。実際の恋愛成就率や性格を測る指標ではありません。</p></details></section>
+<section class="card"><h2>個別開運処方</h2><div id="purpose"></div></section>
+<section class="card"><h2>年盤・月盤と方位</h2><p id="reference" class="sub"></p><div id="boards" class="board-wrap"></div><p id="overlap"></p><p class="sub">北を上に表示。破は十二支の30°区間ですが、八方位盤では該当する方位全体を保守的に除外します。</p><details><summary>方位ごとの判定理由</summary><div class="scroll" id="direction-table"></div></details></section>
+<section class="card"><h2>30日間の実践計画</h2><p id="plan-intro" class="sub"></p><div id="plan"></div></section>
+<section class="card"><h2>鑑定文</h2><p class="sub">相談者に合わせて編集できます。コピーと保存には編集後の文面を使います。</p><label for="report">鑑定文の本文</label><textarea id="report" spellcheck="false"></textarea><div class="buttons"><button id="copy" type="button">鑑定文をコピー</button><button id="save" class="secondary" type="button">テキスト保存</button></div><div id="status" class="sub" role="status"></div></section>
+</div></div>
+<section class="card help"><h2>計算方式と出典</h2>
+<details><summary>暦・方位の採用ルール</summary>
+<ul>
+<li>入力は1900〜2099年。基準日は30日計画が期間内に収まる2099年12月2日まで。年は立春、月は毎月の節入りで切り替えます。2024〜2027年は国立天文台の1分単位の公表値を使用し、同じ分は前後を要確認とします。<a href="https://eco.mtk.nao.ac.jp/koyomi/yoko/index.html">国立天文台・暦要項</a></li>
+<li>その他の年は、太陽の視黄経が節の角度に達する時刻をMeeusの低精度式で推算します。時刻表示は概算で、±90分を確認帯とします。この帯は全期間の誤差保証ではありません。出生時刻が不明の場合は現地日の全24時間を調べます。<a href="https://www.imo.net/resources/solar-longitude-tables/">International Meteor Organization</a> ／ <a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/cande/phenomena_sy.cgi">国立天文台・二十四節気 長期版</a></li>
+<li>年星は2026年を一白として年ごとに逆順。寅月は子午卯酉年が八白、寅申巳亥年が二黒、丑辰未戌年が五黄で、節月ごとに逆順。盤は中宮から北西・西・北東・南・北・南西・東・南東へ順行します。<a href="https://yakumoin.info/about/kyusei_kigaku">八雲院・九星気学について</a></li>
+<li>両盤で五黄殺・暗剣殺・各盤の破・本命殺／本命的殺・月命殺／月命的殺を優先して除外します。中宮にある星の対向方位は設定しません。凶のない方位のうち、本命・月命の双方に対して相生（双方向）か比和なら吉候補とする、このアプリの保守的な採用方式です。他は中立。日盤、時盤、距離、起点と目的地の実方位は別途確認が必要です。<a href="https://setagaya-kyokai.com/kyusei/houi">立正佼成会 世田谷教会・年盤と月盤</a></li>
+</ul></details>
+<details><summary>伝統技法と独自の象意応用</summary><p>節入り・九星の回座・五行・凶方の参照が伝統技法に基づく部分です。六分類、配点、目的別の主星・補助星、行動処方、30日計画は本鑑定の独自応用です。中華圏の紫白・玄空飛星は象意の背景として扱います。宅盤・坐向・山星／向星を確認していないため、盤上の星を住居の催旺位置と判定しません。水・火・置物による方位の活性化は処方に含めません。</p></details>
+<details><summary>計算の検証</summary><p id="test-result"></p></details>
+</section></main>
+<script>
+"use strict";
+const minute=60000, day=1440*minute, jst=540;
+const $=id=>document.getElementById(id);
+const mod=(n,m)=>((n%m)+m)%m;
+const star=n=>mod(n-1,9)+1;
+const names=["","一白水星","二黒土星","三碧木星","四緑木星","五黄土星","六白金星","七赤金星","八白土星","九紫火星"];
+const elements=["","水","土","木","木","土","金","金","土","火"];
+const generates={木:"火",火:"土",土:"金",金:"水",水:"木"};
+const branches=[..."子丑寅卯辰巳午未申酉戌亥"];
+const terms=["小寒","立春","啓蟄","清明","立夏","芒種","小暑","立秋","白露","寒露","立冬","大雪"];
+// 国立天文台 暦要項。各月の節入り日・時・分（JST）。
+const published={
+  2024:"060549 041727 051123 041602 050910 051310 062320 070909 071211 080400 070720 070017",
+  2025:"051133 032310 051707 042149 051457 051857 070505 071452 071752 080941 071304 070605",
+  2026:"051723 040502 052259 050340 052049 060048 071057 072043 072341 081529 071852 071153",
+  2027:"052310 041046 060440 050917 060225 060626 071637 080227 080528 082117 080039 071738"
+};
+function parseLocal(date,time,offset){
+  return Date.parse(date+"T"+time+":00Z")-offset*minute;
+}
+function displayStamp(ms,offset=jst){
+  return new Date(ms+offset*minute).toISOString().slice(0,16).replace("T"," ");
+}
+function approxTerm(y,m){
+  const target=mod(285+30*(m-1),360);
+  const sin=d=>Math.sin(d*Math.PI/180);
+  function difference(ms){
+    // 粗い TT 補正。求根の桁数は暦としての精度を意味しない。
+    const t=(ms/day+2440587.5+70/86400-2451545)/36525;
+    const l=280.46646+t*(36000.76983+.0003032*t);
+    const a=357.52911+t*(35999.05029-.0001537*t);
+    const c=(1.914602-t*(.004817+.000014*t))*sin(a)+(.019993-.000101*t)*sin(2*a)+.000289*sin(3*a);
+    return mod(l+c-.00569-.00478*sin(125.04-1934.136*t)-target+180,360)-180;
+  }
+  let low=Date.UTC(y,m-1,1),high=Date.UTC(y,m-1,12);
+  for(let i=0;i<26;i++){
+    const mid=(low+high)/2;
+    if(difference(mid)<0) low=mid;
+    else high=mid;
+  }
+  return Math.round((low+high)/2/minute)*minute;
+}
+const termCache=new Map();
+function term(y,m){
+  const key=y*100+m;
+  if(termCache.has(key)) return termCache.get(key);
+  const entry=published[y]?.split(" ")[m-1];
+  const ms=entry ? Date.UTC(y,m-1,Number(entry.slice(0,2)),Number(entry.slice(2,4)),Number(entry.slice(4)))-jst*minute : approxTerm(y,m);
+  const result={y,m,ms,official:!!entry,window:(entry?1:90)*minute,name:terms[m-1]};
+  termCache.set(key,result);
+  return result;
+}
+function cycle(t){
+  const y=t.y-(t.m===1?1:0);
+  const index=mod(t.m-2,12);
+  const yearBranch=mod(y-2020,12);
+  return {y,index,yearBranch,monthBranch:mod(index+2,12),year:star(2027-y),month:star([8,5,2][yearBranch%3]-index),term:t};
+}
+function resolve(date,time,offset,side=""){
+  const start=parseLocal(date,time||"00:00",offset);
+  const end=start+(time?0:day-minute);
+  const y=Number(date.slice(0,4)),m=Number(date.slice(5,7));
+  const list=[-1,0,1].map(d=>new Date(Date.UTC(y,m-1+d,1))).map(d=>term(d.getUTCFullYear(),d.getUTCMonth()+1));
+  const at=list.findIndex(t=>end>=t.ms-t.window+(t.official?minute:0) && start<t.ms+t.window);
+  if(at>0){
+    const candidates=[cycle(list[at-1]),cycle(list[at])];
+    return {value:side===""?null:candidates[Number(side)],boundary:list[at],candidates,manual:side!==""};
+  }
+  return {value:cycle(list.findLast(t=>t.ms<=start)||list[0]),manual:false};
+}
+const directionNames=["北","北東","東","南東","南","南西","西","北西"];
+const path=[-1,7,6,1,4,0,5,2,3];
+const branchDirections=[0,1,1,2,3,3,4,5,5,6,7,7];
+const opposite=d=>mod(d+4,8);
+function relation(a,b){
+  return a===b?"比和":generates[b]===a?"生気":generates[a]===b?"退気":"相剋";
+}
+function board(center,branch,period,natal){
+  const cells=Array.from({length:8},(_,d)=>({d,n:0,flags:[]}));
+  for(let i=1;i<path.length;i++) cells[path[i]].n=star(center+i);
+  function avoid(n,here,away){
+    const cell=cells.find(c=>c.n===n);
+    if(!cell) return;
+    cells[cell.d].flags.push(here);
+    cells[opposite(cell.d)].flags.push(away);
+  }
+  avoid(5,"五黄殺","暗剣殺");
+  avoid(natal.year,"本命殺","本命的殺");
+  avoid(natal.month,"月命殺","月命的殺");
+  const broken=mod(branch+6,12);
+  cells[branchDirections[broken]].flags.push((period==="年"?"歳破":"月破")+"（"+branches[broken]+"）");
+  for(const cell of cells){
+    const element=elements[cell.n];
+    cell.relations=[relation(elements[natal.year],element),relation(elements[natal.month],element)];
+    cell.kind=cell.flags.length?"凶":cell.relations.includes("相剋")?"中立":"吉候補";
+  }
+  return {center,cells,period};
+}
+
+const axes=["桃花","発展","良縁","愛楽","定着","喜慶"];
+// 星ごとの主象意と関連象意。指数は axes の順。
+const profiles=[
+  null,[0,2,"静かな場で一対一の会話を選び、安心して話せる距離から始める"],
+  [4,2,"相手の都合も聞いたうえで、小さな約束を一つだけ決める"],
+  [1,0,"誘うときは候補を二つ出し、答えを急がせない"],
+  [2,4,"信頼できる人に、希望する関係と紹介の条件を短く伝える"],
+  [4,1,"会う頻度や連絡の希望を一つ選び、無理のない形に調整する"],
+  [5,4,"譲れない価値観と柔軟に話し合える条件を分けて書く"],
+  [3,0,"楽しかったことを具体的に一つ思い出し、感謝として言葉にする"],
+  [4,5,"予定や負担の偏りを見直し、続けられる習慣を一つ決める"],
+  [5,3,"望む関係を一文にし、相手にも希望を聞く時間を取る"]
+];
+const goals=[
+ {axis:0,main:1,support:7,label:"魅力と出会いの機会を増やす",action:"自己紹介に自分の好きなことを一つ添える",assist:"また話したい相手に、楽しかった話題を一つ伝える",measure:"無理なく自分を出せた会話の回数",color:"藍色・白"},
+ {axis:1,main:3,support:7,label:"気になる相手と距離を縮める",action:"共通の関心事から、短時間で会える提案を一つ作る",assist:"次の会話用に、相手が話していた話題を一つ覚えておく",measure:"お互いから質問や提案が出た回数",color:"若草色・淡い桃色"},
+ {axis:2,main:4,support:1,label:"紹介や良縁につながる出会いを探す",action:"信頼できる知人一人に、希望と避けたい条件を伝える",assist:"紹介を受けたら、安心できる場所と時間帯を選ぶ",measure:"価値観を確認できた紹介や会話の回数",color:"緑・藍色"},
+ {axis:3,main:7,support:3,label:"デートや愛情表現を楽しむ",action:"お互いが気軽に楽しめる次の予定を一つ提案する",assist:"楽しめた理由を一つ、具体的な言葉で相手に伝える",measure:"お互いが楽しかったと話せた時間の回数",color:"淡い桃色・若草色"},
+ {axis:4,main:8,support:4,label:"交際を安定させる",action:"連絡や会う頻度から一つ選び、お互いの希望を確かめる",assist:"正しさを競う前に、相手の希望を自分の言葉で確認する",measure:"無理なく続けられた合意や習慣の数",color:"生成り・緑"},
+ {axis:5,main:9,support:8,label:"将来・婚約・結婚を話し合う",action:"住まい・家計・仕事のうち一つを選び、互いの希望を聞く時間を取る",assist:"合意できた点と次回話す点を、それぞれ一つ記録する",measure:"双方が同意した項目と保留にした項目の数",color:"紫・生成り"}
+];
+function diagnosis(natal,goal){
+  const outer=profiles[natal.year], inner=profiles[natal.month];
+  const scores=axes.map((_,i)=>1+2*Number(outer[0]===i)+Number(outer[1]===i)+Number(inner[0]===i));
+  const strength=axes.filter((_,i)=>scores[i]===Math.max(...scores));
+  const low=axes.filter((_,i)=>scores[i]===Math.min(...scores));
+  const focus=scores[goal.axis]>=3?"相談目的の象意をすでに使えている場面から始めましょう。":"相談目的の象意は、小さな行動から試してみましょう。";
+  return {scores,summary:"得点が高い象意は「"+strength.join("・")+"」。補いやすいテーマは「"+low.join("・")+"」。"+focus,habit:outer[2],inner:inner[2]};
+}
+function planFor(base,goal,diag){
+  const phases=[
+    ["準備",["30日後にどんな状態なら前進と言えるか、一文で書く","相手と自分の境界や守りたい条件を三つ書く","最近うまくいった会話を一つ振り返る",diag.habit,"使える時間を15分だけ確保する","次に取れる行動を二案書く","一週間を振り返り、負担が小さい案を一つ残す"]],
+    ["試す",[goal.action,"相手の反応と自分の感情を分けて書く",diag.inner,goal.assist,"忙しい日にもできる方法に一段階縮める","何も送らず、相手が返答できる余白を置く","記録を振り返り、次に試す条件を一つ変える"]],
+    ["育てる",["希望を一つ伝え、相手の希望も尋ねる","前回の行動で心地よかった点を一つ書く",goal.assist,"相手の答えを遮らずに聞き、自分の理解を確かめる","無理に進めたくなった場面と代わりの行動を書く",goal.action,"三週間の中から続けたい行動を一つ選ぶ"]],
+    ["見直す",["「"+goal.measure+"」を記録する","うまくいかなかった試みを一つ手放す",diag.habit,"次に話す場合は、相手にも都合を尋ねる","相談目的を一文で書き直す",goal.assist,"続ける行動を次週の予定に一つ入れる","「"+goal.measure+"」と自分の負担を初日と比べる","次の30日に続けることを一つ、休むことを一つ決める"]]
+  ];
+  let index=0;
+  return phases.map(([label,items])=>({label,items:items.map(action=>{
+    const date=new Date(Date.parse(base+"T00:00:00Z")+index++*day).toISOString().slice(0,10);
+    return {date,action};
+  })}));
+}
+const statusText=cell=>cell.kind+(cell.flags.length?" · "+cell.flags.join("・"):"");
+function create(tag,content,className){
+  const el=document.createElement(tag);
+  if(content!==undefined) el.textContent=content;
+  if(className) el.className=className;
+  return el;
+}
+function termInfo(t){
+  return t.name+" "+displayStamp(t.ms)+" JST（"+(t.official?"国立天文台・公表分":"太陽視黄経の近似") +"）";
+}
+function boundaryText(result,label,offset,offsetText){
+  const t=result.boundary;
+  const [before,after]=result.candidates;
+  const local=offset===jst?"":"／入力地域 "+displayStamp(t.ms,offset)+" UTC"+offsetText;
+  return label+"の境界 "+termInfo(t)+local+"\n節入り前 "+names[before.year]+"／"+names[before.month]+" → 節入り後 "+names[after.year]+"／"+names[after.month]+(result.manual?"（確認済みの手動指定を採用）":"");
+}
+function drawBoard(b,r){
+  const article=create("div");
+  article.append(create("h3",b.period+"盤 · "+branches[b.period==="年"?r.yearBranch:r.monthBranch]));
+  const grid=create("div",undefined,"board");
+  for(const d of [7,0,1,6,-1,2,5,4,3]){
+    if(d===-1){
+      const el=create("div",undefined,"cell center");
+      el.append(create("span","中宮"),create("b",names[b.center]));
+      grid.append(el);
+      continue;
+    }
+    const c=b.cells[d];
+    const el=create("div",undefined,"cell "+(c.kind==="凶"?"bad":c.kind==="吉候補"?"good":""));
+    el.append(create("span",directionNames[d]),create("b",names[c.n]),create("small",statusText(c)));
+    grid.append(el);
+  }
+  article.append(grid);
+  return article;
+}
+function drawTable(year,month){
+  const table=create("table");
+  const head=table.createTHead().insertRow();
+  for(const label of ["方位","年盤","月盤"]) head.append(create("th",label));
+  const body=table.createTBody();
+  for(let d=0;d<8;d++){
+    const row=body.insertRow();
+    row.append(create("th",directionNames[d]));
+    for(const b of [year,month]){
+      const c=b.cells[d];
+      row.append(create("td",names[c.n]+"｜"+statusText(c)+"｜五行 本命 "+c.relations[0]+"／月命 "+c.relations[1]));
+    }
+  }
+  return table;
+}
+function render(natalResult,refResult,notes,input){
+  const natal=natalResult.value,r=refResult.value;
+  const goal=goals[input.goal], diag=diagnosis(natal,goal);
+  const year=board(r.year,r.yearBranch,"年",natal), month=board(r.month,r.monthBranch,"月",natal);
+  const common=year.cells.filter(c=>c.kind==="吉候補" && month.cells[c.d].kind==="吉候補").map(c=>directionNames[c.d]);
+  const commonText=common.length?"両盤の吉候補が重なる方位は "+common.join("・")+" です。":"両盤に共通する吉候補はありません。今期は方位を使わない行動処方を選べます。";
+  const plan=planFor(input.date,goal,diag);
+  const birthText="本命星 "+names[natal.year]+" ／ 月命星 "+names[natal.month];
+  const referenceText=input.date+" "+input.time+" JST｜"+r.y+"年 "+branches[r.yearBranch]+"年・"+branches[r.monthBranch]+"月";
+  const birthRule="出生の節月開始 "+termInfo(natal.term);
+  const referenceRule="基準の節月開始 "+termInfo(r.term);
+  const purposeText=[
+    "相談目的　"+goal.label,
+    "主星　"+names[goal.main]+"（"+axes[goal.axis]+"）／ "+goal.action+"。",
+    "補助星　"+names[goal.support]+" ／ "+goal.assist+"。",
+    "本命星から　"+diag.habit+"。",
+    "月命星から　"+diag.inner+"。",
+    "色を使う場合は "+goal.color+" を服や手帳に少量取り入れ、行動を思い出す目印にします。",
+    "記録すること　"+goal.measure+"。連絡や提案は相手の同意と都合を尊重し、反応がなければ間隔を空けます。"
+  ];
+  const house="宅盤・坐向・山星／向星は未確認です。住居の桃花位や喜慶位の催旺は判定していません。";
+  $("stars").replaceChildren(create("span","本命星 · "+names[natal.year],"pill"),create("span","月命星 · "+names[natal.month],"pill"));
+  $("birth-source").textContent=birthRule;
+  $("metrics").replaceChildren(...axes.map((axis,i)=>{
+    const el=create("div",undefined,"metric");
+    const meter=create("meter");
+    meter.min=0;meter.max=5;meter.value=diag.scores[i];meter.setAttribute("aria-label",axis);
+    el.append(create("span",axis),create("b",diag.scores[i]+" / 5"),meter);
+    return el;
+  }));
+  $("balance-copy").textContent=diag.summary;
+  $("purpose").replaceChildren(...purposeText.map(line=>create("p",line)),create("p",house,"sub prescription"));
+  $("reference").textContent=referenceText+"｜"+referenceRule;
+  $("boards").replaceChildren(drawBoard(year,r),drawBoard(month,r));
+  $("overlap").textContent=commonText;
+  $("direction-table").replaceChildren(drawTable(year,month));
+  $("plan-intro").textContent=input.date+" から30日間。相手への働きかけは、状況と合意に応じて記録や準備に置き換えられます。節入りをまたいでも、日々の行動は方位を指定しません。";
+  let start=1;
+  $("plan").replaceChildren(...plan.map((phase,i)=>{
+    const details=create("details");
+    details.open=i===0;
+    const ol=create("ol",undefined,"plan");ol.start=start;start+=phase.items.length;
+    for(const row of phase.items){
+      const li=create("li"),time=create("time",row.date.slice(5).replace("-","/"));time.dateTime=row.date;
+      li.append(time,document.createTextNode(row.action+"。"));ol.append(li);
+    }
+    details.append(create("summary",phase.label),ol);return details;
+  }));
+  const boardText=b=>b.period+"盤 中宮 "+names[b.center]+"\n"+b.cells.map(c=>directionNames[c.d]+" "+names[c.n]+"（"+statusText(c)+"）").join("／");
+  const planText=plan.flatMap(p=>["〈"+p.label+"〉",...p.items.map(x=>x.date+" "+x.action+"。")]);
+  $("report").value=[
+    "九星桃花術 鑑定書",input.client?input.client+"への鑑定":"",referenceText,"",
+    "【伝統技法に基づく暦と盤】",birthText,birthRule,referenceRule,...notes,boardText(year),boardText(month),commonText,
+    "方位は両盤で本命・月命の凶を除外し、双方への相生・比和を吉候補とする採用方式です。破を含む八方位の区画全体を除外。日盤・時盤・起点と目的地の実方位は別途確認。",house,"",
+    "【独自の象意応用】","恋愛バランス（象意配点） "+axes.map((a,i)=>a+" "+diag.scores[i]+"/5").join("／"),diag.summary,...purposeText,"",
+    "【30日間の実践計画】","相手への働きかけは、状況と合意に応じて記録や準備に置き換えられます。節入りをまたいでも、日々の行動は方位を指定しません。",...planText
+  ].join("\n");
+  $("status").textContent="";
+  $("results").hidden=false;
+}
+function offsetInMinutes(value){
+  const match=/^([+-])(\d{2}):(\d{2})$/.exec(value);
+  if(!match || +match[3]>=60) return NaN;
+  const minutes=+match[2]*60+ +match[3];
+  return minutes<=840 ? (match[1]==="-"?-minutes:minutes) : NaN;
+}
+function run(event){
+  event?.preventDefault();
+  const offset=offsetInMinutes($("zone").value);
+  if(!Number.isFinite(offset)){
+    $("form-message").textContent="UTC差は −14:00〜+14:00 の範囲で、半角の符号と時分を入力してください。";
+    return;
+  }
+  const date=$("date").value,time=$("time").value;
+  const natal=resolve($("birth").value,$("birthtime").value,offset,$("birthside").value);
+  const reference=resolve(date,time,jst,$("dateside").value);
+  const notes=[];
+  if(natal.boundary) notes.push(boundaryText(natal,"出生",offset,$("zone").value));
+  if(reference.boundary) notes.push(boundaryText(reference,"基準時刻",jst,"+09:00"));
+  $("empty").hidden=true;
+  $("boundary").hidden=notes.length===0;
+  $("boundary-text").replaceChildren(...notes.map(note=>create("p",note,"alert")));
+  const ready=!!(natal.value&&reference.value);
+  $("results").hidden=!ready;
+  if(!ready){
+    $("override").open=true;
+    $("form-message").textContent="節入りの前後を確認してください。";
+    $("boundary-text").append(create("p","正確な時刻で再入力するか、暦と照合できた場合に「境界の確認後に手動指定する」で前後を選択してください。判定保留中は鑑定文を生成しません。"));
+    return;
+  }
+  render(natal,reference,notes,{date,time,goal:Number($("goal").value),client:$("client").value.trim()});
+  $("form-message").textContent="鑑定結果を更新しました。";
+}
+goals.forEach((g,i)=>$("goal").append(new Option(axes[i]+"｜"+g.label,i)));
+$("date").value=displayStamp(Date.now()).slice(0,10);
+$("form").addEventListener("submit",run);
+$("form").addEventListener("input",event=>{
+  const id=event.target.id;
+  if(["birth","birthtime","zone"].includes(id)) $("birthside").value="";
+  if(["date","time"].includes(id)) $("dateside").value="";
+  if(!$("results").hidden) $("form-message").textContent="入力が変更されました。反映するには「鑑定を作成」を押してください。";
+});
+$("sample").addEventListener("click",()=>{
+  const sample={birth:"1990-06-15",birthtime:"09:00",zone:"+09:00",goal:"2",client:"",date:"2026-12-10",time:"12:00",birthside:"",dateside:""};
+  for(const [id,value] of Object.entries(sample)) $(id).value=value;
+  $("form").requestSubmit();
+});
+$("copy").addEventListener("click",async()=>{
+  const report=$("report");
+  try{
+    if(!navigator.clipboard) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(report.value);
+    $("status").textContent="鑑定文をコピーしました。";
+  }catch{
+    report.focus();
+    report.select();
+    let copied=false;
+    try{copied=document.execCommand("copy");}catch{}
+    $("status").textContent=copied?"鑑定文をコピーしました。":"本文を選択しました。Ctrl+C または ⌘C でコピーできます。";
+  }
+});
+$("save").addEventListener("click",()=>{
+  const url=URL.createObjectURL(new Blob(["\uFEFF",$("report").value.replace(/\r?\n/g,"\r\n")],{type:"text/plain;charset=utf-8"}));
+  const link=create("a");link.href=url;link.download="九星桃花術-鑑定書.txt";
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  $("status").textContent="鑑定文のテキスト保存を開始しました。";
+});
+function selfTest(){
+  let count=0;
+  const check=(pass,label)=>{if(!pass) throw new Error(label);count++;};
+  const at=(date,time)=>resolve(date,time,jst).value;
+  check(at("2026-02-04","05:01").year===2 && at("2026-02-04","05:03").year===1,"立春・年切替");
+  check(at("2026-02-04","05:01").month===9 && at("2026-02-04","05:03").month===8,"立春・月切替");
+  check(!at("2026-02-04","05:02") && !at("2026-02-04",""),"公表時刻と出生時刻不明");
+  check(at("2026-03-05","22:58").month===8 && at("2026-03-05","23:00").month===7,"啓蟄");
+  check(at("2027-01-06","12:00").y===2026 && at("2027-01-06","12:00").month===6,"1月の旧節年");
+  check(resolve("2026-02-03","20:03",0).value.year===1 && !resolve("2026-02-03","",0).value,"異なるUTC差・日付境界");
+  check(resolve("2026-02-04","",jst,"0").value.year===2 && resolve("2026-02-04","",jst,"1").value.year===1,"確認済みの手動指定");
+  check(at("2024-12-06","23:59").month===5 && at("2024-12-07","00:18").month===4,"深夜の大雪");
+  check(at("1990-06-15","09:00").year===1 && at("1990-06-15","09:00").month===4,"出生例");
+  check(at("2016-06-15","12:00").year===2 && at("2016-06-15","12:00").month===7,"寅申巳亥年の芒種後");
+  const r=at("2026-12-10","12:00"), n={year:1,month:9};
+  const y=board(r.year,r.yearBranch,"年",n),m=board(r.month,r.monthBranch,"月",n);
+  check(y.cells.map(c=>c.n).join("")==="64895732","年盤の洛書順");
+  check(y.cells[4].flags.includes("五黄殺") && y.cells[0].flags.includes("暗剣殺") && y.cells[0].flags.includes("歳破（子）"),"2026年盤の凶方");
+  check(y.cells[3].flags.includes("月命殺") && y.cells[7].flags.includes("月命的殺") && y.cells.every(c=>!c.flags.includes("本命殺")),"個人凶方と中宮");
+  check(m.center===7 && m.cells[2].flags.includes("五黄殺") && m.cells[6].flags.includes("暗剣殺") && m.cells[4].flags.includes("月破（午）"),"2026年大雪後の月盤");
+  check(board(5,0,"年",n).cells.every(c=>!c.flags.includes("暗剣殺")),"五黄が中宮");
+  check(y.cells[5].kind==="中立" && y.cells[4].kind==="凶" && y.cells[1].kind==="吉候補","吉・凶・中立");
+  const plan=planFor("2026-12-10",goals[2],diagnosis(n,goals[2])).flatMap(p=>p.items);
+  check(plan.length===30 && plan[29].date==="2027-01-08","年またぎの30日計画");
+  let maxError=0;
+  for(const year of Object.keys(published)){
+    for(let month=1;month<=12;month++){
+      const error=Math.abs(approxTerm(+year,month)-term(+year,month).ms)/minute;
+      maxError=Math.max(error,maxError);
+      check(error<90,"近似式の公表値照合 "+year+"/"+month);
+    }
+  }
+  return {count,maxError};
+}
+try{
+  const result=selfTest();
+  $("test-result").textContent=result.count+"件合格。立春・啓蟄・深夜の境界、時差、年盤・月盤の回座と凶方、年またぎの計画を検証。2024〜2027年の全48節入りで、近似式と国立天文台公表値の最大差は "+result.maxError+"分でした。";
+}catch(error){
+  $("test-result").textContent="計算テスト要確認　"+error.message;
+}
+</script>
+</body>
+</html>
+
+
