@@ -9,6 +9,7 @@
 - `src/jikkuri.txt`：48通りの原稿
 - `src/nichiun.txt`：日運の原稿。文章を直すときはここを編集する
 - `src/build.py`：原稿を点検して `nichiun.js` と `jikkuri.js` を作り直す
+- `s/`：Xで共有したときに開くページと画像（一字ごとに12組）。`src/share.py` で作る
 - `ogp.png`：Xなどで共有したときのカード画像
 - `256/`、`icon/`：キャラクターの全身と顔（ドット絵）
 

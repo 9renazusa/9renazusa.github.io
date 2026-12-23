@@ -8,6 +8,7 @@
 <meta property="og:url" content="https://9renazusa.github.io/tq/">
 <meta property="og:image" content="https://9renazusa.github.io/tq/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://9renazusa.github.io/tq/ogp.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
@@ -75,6 +76,7 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
 .ki span{background:var(--k);border-radius:4px;overflow:hidden}.ki img{width:64px;height:64px;image-rendering:auto}
 .day h2{font-size:clamp(28px,6vw,46px);margin:12px 0 8px}
 .day .r{font-size:17px;max-width:36em}
+#pic,#save{display:inline-flex;align-items:center;min-height:44px;margin:14px 0 0 8px;padding:0 16px;border:1px solid var(--line);border-radius:4px;font-size:15px;color:var(--ink);text-decoration:none}#picm:empty{display:none}#picm{margin-top:8px}
 #share{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 20px;border-radius:4px;background:light-dark(#0f0f10,#fff);color:light-dark(#fff,#0f0f10);font-weight:700;text-decoration:none}
 .act{margin-top:22px;background:var(--c);color:#fff;padding:18px 20px 20px;border-radius:4px;display:grid;gap:12px}
 .act small{font-size:14px}.act strong{font-size:clamp(20px,4vw,28px);line-height:1.45;font-weight:700}
@@ -94,6 +96,8 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
   <h2 id="h"></h2><p class="r" id="r"></p>
   <div class="act"><small id="al"></small><strong id="a"></strong><button id="done"></button></div>
   <a id="share" target="_blank" rel="noopener">結果をシェア（X用）</a>
+  <button id="pic">画像つきで送る</button><a id="save" target="_blank" rel="noopener">画像を保存</a>
+  <p class="hint" id="picm" role="status"></p>
  </section>
 
 <style>
@@ -188,6 +192,8 @@ const dt=n=>new Date(Date.UTC(2000,0,1+n));
 const md=n=>{const t=dt(n);return `${t.getUTCMonth()+1}/${t.getUTCDate()}（${W[t.getUTCDay()]}）`};
 const load=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const SITE='https://9renazusa.github.io/tq/',here=location.href.startsWith(SITE);let pic=null;
+const canPic=(()=>{try{return here&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]})}catch{return false}})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 let people=load('tq-people',[]),who=null,edit=null;  // 友人：[{id,name,b:[年,月,日]}]。who は表示中の友人のid
 let birth=load('tq-birth',null),done=load('tq-done',{}),view=null,off=0,base=today();
@@ -230,11 +236,21 @@ function draw(){
   const st=base+Math.floor(off/12)*12;
   $('list').innerHTML=Array.from({length:12},(_,i)=>{const m=st+i,x=shi(m),v=NICHIUN[j][x];return `<li><button data-n="${m-base}" style="--k:${Q[x][5]}"${m===n?' aria-current="date"':''}><span>${md(m).replace('（','<wbr>（')}</span><i class="dot">${Q[x][0]}</i><span><b>${v[0]}</b><small>${v[2]}</small></span><em>${q===me&&!P&&done[key(m,q)]?'やった':''}</em></button></li>`}).join('');
   // シェア：自分の結果だけ。生年月日は入れない
-  $('share').hidden=!own||!!P;
-  if(own&&!P)$('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(`私の一字は「${j}」。${nick}（${T[u]}）\n${off===0?'今日':md(n)}の淘げどころ：${t[2]}\n\n#TQ占い\n`)+'&url='+encodeURIComponent('https://9renazusa.github.io/tq/');
+  $('share').hidden=!own||!!P;$('picm').textContent='';
+  $('pic').hidden=$('share').hidden||!canPic;$('save').hidden=$('share').hidden||canPic;
+  if(own&&!P){
+    const tx=`私の一字は「${j}」。${nick}（${T[u]}）\n${off===0?'今日':md(n)}の淘げどころ：${t[2]}\n\n#TQ占い\n`,link=`${SITE}s/${f}.html`;
+    $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(tx)+'&url='+encodeURIComponent(link);
+    $('save').href=(here?'':SITE)+`s/${f}.png`;$('save').download=`TQ_${j}.png`;pic={f,tx:tx+SITE};
+  }
   drawPals();
   document.querySelectorAll('#wall button').forEach((b,i)=>b.setAttribute('aria-pressed',i===q));
 }
+// 画像つきで送る：スマホの共有画面に、画像と文を渡す
+$('pic').onclick=async()=>{const {f,tx}=pic;try{
+  const r=await fetch(`s/${f}.png`);if(!r.ok)throw 0;
+  await navigator.share({files:[new File([await r.blob()],`TQ_${f}.png`,{type:'image/png'})],text:tx})}
+  catch(e){if(e?.name!=='AbortError')$('picm').textContent='共有画面を開けませんでした。もう一度押してみてください。'}};
 function drawPals(){
   const k=shi(base);
   $('plist').innerHTML=people.map(p=>{const n=no(...p.b),x=shi(n),a=Q[x];return `<li><button class="p" data-id="${esc(p.id)}" style="--k:${a[5]}"${p.id===who&&view===null?' aria-current="true"':''}><span><img src="icon/${a[2]}.png" alt=""></span><span><b>${esc(p.name)}</b><small>${T[unn(n)]}の${a[0]}。今日は「${NICHIUN[a[0]][k][0]}」</small></span></button><button class="s" data-ed="${esc(p.id)}" aria-label="${esc(p.name)}を直す">直す</button><button class="s" data-rm="${esc(p.id)}" aria-label="${esc(p.name)}を消す">消す</button></li>`}).join('');
