@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>TQ 今日の淘げどころ</title>
-<meta name="claude:search" content="生年月日を入れると、十二の気のうち自分の一字と、今日の淘（よな）げどころが出る占いアプリの試作。十二支から出す日運、デイリー占い。12体のドット絵キャラクターと、気ごとの色で見せる。12日分の先読みと、12分類×12日の144本の文章も読める。">
+<meta name="claude:search" content="生年月日を入れると、十二の気のうち自分の一字と、今日の淘（よな）げどころが出る占いアプリの試作。十二支から出す日運、デイリー占い。12体のドット絵キャラクターと、気ごとの色で見せる。12日分の先読みと、12分類×12日の144本と、同じ一字を四つの型に分けた48通りの文章も読める。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
@@ -79,7 +79,7 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
  <section class="hero"><div class="in">
   <div class="bar"><b class="dot">TQ</b><button id="re">生年月日を変える</button></div>
   <div class="who"><img id="fig" alt=""><div>
-   <p id="lead"></p><div class="big dot" id="ji"></div><h1 id="nick"></h1><p id="grow"></p></div></div>
+   <p id="lead"></p><div class="big dot" id="ji"></div><h1 id="nick"></h1><p id="type"></p><p id="grow"></p></div></div>
  </div></section>
  <section class="in day">
   <div class="nav"><p id="date" aria-live="polite"></p><button id="prev" aria-label="前の日">←</button><button id="now">今日</button><button id="next" aria-label="次の日">→</button></div>
@@ -98,8 +98,20 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
 #list b{display:block;line-height:1.4}#list small{font-size:14px;color:var(--sub);line-height:1.5;display:block}
 #list em{font-style:normal;font-size:14px;color:var(--acc);font-weight:700}
 @media(max-width:480px){#list button{grid-template-columns:3.4em 40px minmax(0,1fr) auto;gap:2px 8px}}
+.slow{display:grid;gap:14px;padding-bottom:40px}.slow h2{margin:0}#sp{color:var(--sub);font-size:15px}
+#four,#three{display:grid;gap:12px}
+.ty{border:2px solid var(--acc);border-radius:4px;padding:16px 20px 18px;display:grid;gap:6px}
+.ty h3{font-size:22px;color:var(--acc)}.ty strong{font-size:19px;line-height:1.5}
+.ty p{max-width:38em}
+@media(min-width:700px){#four.all{grid-template-columns:repeat(2,minmax(0,1fr))}#three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#three .ty{border-width:1px}#three strong{font-size:16px}
+#sdone{justify-self:start;border:2px solid var(--acc);font-weight:700}#sdone[aria-pressed=true]{background:var(--c);color:#fff}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--acc);font-weight:700}summary::before{content:"＋"}[open]>summary::before{content:"−"}
 .notes{font-size:14px;color:var(--sub);padding-block:26px 60px;display:grid;gap:6px;max-width:1000px}
 </style>
+ <section class="in more slow"><h2 id="sh"></h2><p id="sp"></p><div id="four"></div><button id="sdone"></button>
+  <details id="rest"><summary></summary><div id="three"></div></details>
+  <details><summary>型の決まり方</summary><p id="how"></p></details></section>
  <section class="in more"><h2 id="lh"></h2><ol id="list"></ol></section>
  <section><div class="in more" style="padding-bottom:0"><h2>ほかの一字で読む</h2></div><div class="wall" id="wall"></div></section>
 </main>
@@ -109,6 +121,7 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
 </footer>
 
 <script src="nichiun.js"></script>
+<script src="jikkuri.js"></script>
 <script>{
 // 十二気：字、支、画像、あだ名、育った姿（下書き）、色（仮）
 const Q=[
@@ -124,10 +137,15 @@ const Q=[
 ['堕','酉','10-tori','悪巧みの切れ者','人の幸せを企む軍師','#54205e'],
 ['煉','戌','11-inu','笑わない凝り性','自分から笑いかける名人','#15615f'],
 ['実','亥','12-i','無愛想な一本気','人の声を聞いてから、まっすぐ走る人','#6e5a12']];
+// 十二運の呼び名（仮）と、日干ごとの「長生」の支
+const T={胎:'ひらめき型',養:'はぐくみ型',長生:'すくすく型',沐浴:'きまま型',冠帯:'晴れ姿型',建禄:'地に足型',帝旺:'てっぺん型',衰:'いぶし銀型',病:'感じとり型',死:'突き詰め型',墓:'集め型',絶:'ひらり型'};
+const UN=['長生','沐浴','冠帯','建禄','帝旺','衰','病','死','墓','絶','胎','養'],KAN='甲乙丙丁戊己庚辛壬癸',ST=[11,6,2,9,2,9,5,0,8,3];
 const $=i=>document.getElementById(i),W='日月火水木金土';
 // 日の十二支。2000年1月1日は戊午（午＝6番目）
 const no=(y,m,d)=>Math.round((Date.UTC(y,m-1,d)-Date.UTC(2000,0,1))/864e5);
 const shi=n=>((n+6)%12+12)%12;
+const kan=n=>((n+4)%10+10)%10;  // 2000年1月1日の日干は戊
+const unn=n=>{const k=kan(n),b=shi(n);return UN[((k%2?ST[k]-b:b-ST[k])%12+12)%12]};  // 陽干は順、陰干は逆に数える
 const today=()=>{const t=new Date();return no(t.getFullYear(),t.getMonth()+1,t.getDate())};
 const dt=n=>new Date(Date.UTC(2000,0,1+n));
 const md=n=>{const t=dt(n);return `${t.getUTCMonth()+1}/${t.getUTCDate()}（${W[t.getUTCDay()]}）`};
@@ -156,6 +174,17 @@ function draw(){
   $('kn').textContent=`${w}は、${Q[k][1]}の日。「${Q[k][0]}」の気が巡ります。`;
   $('h').textContent=t[0];$('r').textContent=t[1];$('al').textContent=w+'の淘げどころ';$('a').textContent=t[2];
   const ok=!!done[key(n,q)];$('done').hidden=q!==me||off>0;$('done').setAttribute('aria-pressed',ok);$('done').textContent=ok?'やった（取り消す）':'やった';
+  // 同じ一字の中の四つの型。12日の区切りは、自分の一字が巡る日から
+  const bn=no(...birth),u=unn(bn),own=q===me,c0=n-((k-q)%12+12)%12,sk='12-'+key(c0,q);
+  const card=x=>`<div class="ty"><h3>${T[x]}の${j}</h3><p>${JIKKURI[j][x][0]}</p><strong>${JIKKURI[j][x][1]}</strong></div>`;
+  $('type').hidden=!own;$('type').textContent=T[u]+'の'+j;
+  $('sh').textContent=own?'この12日で、じっくり淘げる':`「${j}」の四つの型`;
+  $('sp').textContent=own?`${md(c0)}から${md(c0+11)}までに、一度できれば十分です。`:'同じ一字でも、癖の出方は生まれた日で四つに分かれます。';
+  $('four').className=own?'':'all';$('four').innerHTML=own?card(u):Object.keys(JIKKURI[j]).map(card).join('');
+  $('three').innerHTML=Object.keys(JIKKURI[j]).filter(x=>x!==u).map(card).join('');
+  $('rest').hidden=!own;$('rest').firstElementChild.textContent=`ほかの型の「${j}」を読む`;
+  $('sdone').hidden=!own||c0>base;$('sdone').setAttribute('aria-pressed',!!done[sk]);$('sdone').textContent=done[sk]?'できた（取り消す）':'できた';$('sdone').dataset.k=sk;
+  $('how').textContent=`あなたの生まれた日は、暦では「${KAN[kan(bn)]}${Q[me][1]}」の日です。支の「${Q[me][1]}」で一字が、上の「${KAN[kan(bn)]}」との組み合わせで型が決まります。型は、四柱推命の十二運（あなたは「${u}」）を借りて、TQ独自の名前を付けたものです。よしあしの順番はありません。`;
   $('lh').textContent=`「${j}」の12日`;
   // 一周は、表示中の日を含む12日のまとまり（今日を先頭に数える）
   const st=base+Math.floor(off/12)*12;
@@ -172,6 +201,7 @@ $('re').onclick=()=>{if(view!==null&&view!==mine()){view=null;draw();return}
   ['y','m','d'].forEach((i,x)=>$(i).value=birth[x]);birth=null;view=null;draw();top0();$('y').focus()};
 $('prev').onclick=()=>{off--;draw()};$('next').onclick=()=>{off++;draw()};$('now').onclick=()=>{off=0;draw()};
 $('done').onclick=()=>{const k=key(base+off,mine());done[k]?delete done[k]:done[k]=1;save('tq-done',done);draw()};
+$('sdone').onclick=e=>{const k=e.currentTarget.dataset.k;done[k]?delete done[k]:done[k]=1;save('tq-done',done);draw()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){off=+b.dataset.n;draw();$('date').scrollIntoView({block:'start'})}};
 $('wall').onclick=e=>{const b=e.target.closest('button');if(b){view=+b.dataset.i;draw();top0()}};
 // 開いたまま日付が変わったら、今日に合わせ直す

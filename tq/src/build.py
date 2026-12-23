@@ -20,3 +20,19 @@ for i,k in enumerate(K):
         hs[h]+=1;ac[a]+=1
 print('見出し重複',[x for x in hs.items() if x[1]>1]);print('行動重複',[x for x in ac.items() if x[1]>1]);print(sum(map(len,D.values())),'本')
 open(H.parent/'nichiun.js','w',encoding='utf8').write('// 日運144本。NICHIUN[自分の日輪][今日の気] = [見出し, 読み, 今日の淘げどころ]。並びはどちらも 滋結演豊奮止合老緩堕煉実\nconst NICHIUN = '+json.dumps(D,ensure_ascii=False,indent=1)+';\n')
+
+# 四つの型（48通り）：jikkuri.txt → jikkuri.js
+U=[["胎","沐浴","帝旺","死"],["養","冠帯","衰","墓"],["長生","建禄","病","絶"]]
+J={};c=None
+for l in open(H/'jikkuri.txt',encoding='utf8'):
+    l=l.strip()
+    if not l or l[0]=='#':continue
+    if l[0]=='@':c=l[1];J[c]={};continue
+    u,r,a=l.split('|');J[c][u]=[r,a]
+    if a in ac:print('日運と重複',c,a)
+    ac[a]+=1
+    if r.count('。')!=1 or len(a)>28:print('要確認',c,u,len(a))
+assert ''.join(J)==K
+for i,k in enumerate(K):assert set(J[k])==set(U[int('012210012210'[i])]),k
+print(sum(map(len,J.values())),'通り')
+open(H.parent/'jikkuri.js','w',encoding='utf8').write('// 四つの型48通り。JIKKURI[日輪][十二運] = [読み, この12日の淘げどころ]\nconst JIKKURI = '+json.dumps(J,ensure_ascii=False,indent=1)+';\n')
