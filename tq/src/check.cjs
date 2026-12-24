@@ -107,3 +107,40 @@ assert.equal(store.previous(memo,a,n+12),null);
 assert.equal(store.previous(store.merge(memo,prior,false),a,n+12),null);
 assert.throws(()=>store.parse({...prior,notes:{[store.profile(a)]:{[p]:'型別のキー'}}}));
 console.log('OK 日運144本、振り返り144本、型48種、共有カード12枚、周期、移行、メモ、復元、保存失敗');
+// 12の方向と24場面は、日柱から決めた型に一致すること。
+const {pair,voices,intros,scenes}=vm.runInNewContext(read('partner.js')+'\n({pair:tqPair,voices:TQ_VOICE,intros:TQ_INTRO,scenes:TQ_SCENES})');
+assert.equal(Object.keys(scenes).length,6);
+assert.equal(new Set(Object.values(voices)).size,12);
+assert.equal(new Set(Object.values(intros)).size,12);
+const titles=new Set(),ways=new Set();
+for(let q=0;q<12;q++){
+  const entry=pair(Q,q),reverse=pair(Q,entry.other);
+  assert.equal(entry.lead,Q[q][0]);
+  assert.equal(entry.other,(q+6)%12);
+  assert.equal(reverse.other,q);
+  assert.equal(entry.guest,reverse.lead);
+  assert(entry.voice?.length&&intros[entry.lead]?.length);
+  assert.equal(entry.scenes.length,4);
+  for(const item of entry.scenes){
+    assert(jikkuri[entry.lead][item.type]&&jikkuri[entry.guest][item.type]);
+    const back=reverse.scenes.find(x=>x.type===item.type);
+    assert(item.title.length&&item.first.length&&item.second.length);
+    assert.equal(back.title,item.title);
+    assert.equal(back.first,item.second);
+    assert.equal(back.second,item.first);
+    titles.add(item.title);ways.add(item.first);
+  }
+}
+assert.equal(titles.size,24);
+assert.equal(ways.size,48);
+for(let bn=0;bn<60;bn++){
+  const q=shi(bn),entry=pair(Q,q);
+  assert(entry.scenes.some(x=>x.type===unn(bn)));
+  for(const startAt of [-25,0,no(2026,12,25),no(2028,2,23)]){
+    const schedule=Array.from({length:12},(_,i)=>startAt+i);
+    const hits=schedule.filter(n=>shi(n)===entry.other);
+    assert.equal(hits.length,1);
+    assert.equal(shi(hits[0]-6),q);
+  }
+}
+console.log('OK 相棒6組・台詞12本、相談24場面、答え48本、60干支と7日目の対応');

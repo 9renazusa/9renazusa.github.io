@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>TQ 今日の淘げどころ</title>
-<meta name="claude:search" content="生年月日を入れると、十二の気のうち自分の一字と、今日の淘（よな）げどころが出る占いアプリの試作。十二支から出す日運、デイリー占い。12体のドット絵キャラクターと、気ごとの色で見せる。12日分の先読みと、12分類×12日の144本と、同じ一字を四つの型に分けた48通りの文章も読める。友人の生年月日を名前付きで保存して見比べたり、自分の結果をXに投稿したりできる。">
+<meta name="claude:search" content="生年月日を入れると、十二の気のうち自分の一字と、今日の淘（よな）げどころが出る占いアプリの試作。十二支から出す日運、デイリー占い。12体のドット絵キャラクターと、気ごとの色で見せる。7日目の相棒と二人に相談できる24場面、12日分の先読みと、12分類×12日の144本と、同じ一字を四つの型に分けた48通りの文章も読める。友人の生年月日を名前付きで保存して見比べたり、自分の結果をXに投稿したりできる。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="TQ 今日の淘げどころ">
 <meta property="og:description" content="生まれた日の一字と、今日やることが一つ出る占い。">
@@ -61,9 +61,26 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
 <dialog id="preview" aria-labelledby="previewName">
  <div class="sample"><div class="dot">十二気の紹介</div>
  <img id="previewPic" width="192" height="192" alt="">
- <h2 id="previewName"></h2>
- <div class="growth"><span class="dot">育つと</span><strong id="previewGrow"></strong></div></div>
+ <h2 id="previewName"></h2><p id="previewQuote"></p>
+ <div class="growth"><span class="dot">育つと</span><strong id="previewGrow"></strong></div><p class="dot" id="previewPartner"></p></div>
  <form method="dialog"><button>閉じる</button><button class="go" id="tryMe">自分の一字を出す</button></form>
+</dialog>
+<dialog id="consult" aria-labelledby="consultTitle">
+ <div class="consultHead"><h2 id="consultTitle"></h2><button id="consultClose" autofocus>閉じる</button></div>
+ <div class="consultBody">
+  <p class="hint" id="teamInfo"></p>
+  <div class="sceneNav">
+   <button id="sceneBack" aria-label="前の相談">←</button>
+   <span class="dot" id="scenePosition"></span>
+   <button id="sceneNext" aria-label="次の相談">→</button>
+  </div>
+  <div role="region" aria-live="polite" aria-atomic="true" aria-label="相談と二人の答え">
+   <p id="sceneType" class="hint"></p>
+   <h3 class="dot" id="sceneTitle"></h3>
+   <div class="answer"><img id="firstFace" width="64" height="64" alt=""><div><b class="dot" id="firstName"></b><p id="firstWay"></p></div></div>
+   <div class="answer"><img id="secondFace" width="64" height="64" alt=""><div><b class="dot" id="secondName"></b><p id="secondWay"></p></div></div>
+  </div>
+ </div>
 </dialog>
 <p id="notice" role="alert" hidden></p>
 <p id="loading" class="in hint" hidden>読み込みが完了しませんでした。通信状態を確認して、もう一度ページを開いてください。</p>
@@ -137,8 +154,17 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
    <p id="nextTry"></p>
    <button id="seePrevious">12日前を開く</button>
   </aside>
+  <aside id="partnerDay" aria-labelledby="partnerTitle" hidden>
+   <img id="partnerFigure" alt="" width="192" height="192">
+   <div class="speech">
+    <div id="partnerWhen" class="dot"></div>
+    <h3 id="partnerTitle"></h3>
+    <p id="partnerLine"></p>
+    <button id="askToday" aria-haspopup="dialog"></button>
+   </div>
+  </aside>
   <div class="fin" id="dfin" hidden><b></b><span></span><button data-x="open">開く</button></div>
-  <div id="dbody"><div class="ki"><span id="kb"><img id="ki" alt=""></span><p id="kn"></p></div>
+  <div id="dbody"><div class="ki" id="normalKi"><span id="kb"><img id="ki" alt=""></span><p id="kn"></p></div>
   <h2 id="h"></h2><p class="r" id="r"></p>
   <div class="act"><small id="al"></small><strong id="a"></strong><div class="row"><button id="done"></button><button id="dfold">たたむ</button></div></div></div>
   <details id="memoBox" hidden>
@@ -158,6 +184,10 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
    <ol id="historyRows"></ol>
    <button id="moreHistory" hidden>さらに見る</button>
   </details>
+  <div id="partnerBar" hidden>
+   <button id="visitPartner"><img id="partnerIcon" alt="" width="52" height="52"><span><b class="dot" id="partnerLabel"></b><span id="partnerLink"></span></span></button>
+   <button id="askPair" aria-haspopup="dialog"></button>
+  </div>
  </section>
 
 <style>
@@ -224,6 +254,54 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
 #historyRows b{color:var(--acc);font-size:14px}
 #historyRows small{font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--sub)}
 #moreHistory{margin:8px 0 12px;width:100%;color:var(--acc)}
+/* 7日目はその日の気が相棒。キャラクターの色を台詞の地色に使う。 */
+#partnerDay{display:grid;grid-template-columns:minmax(110px,29%) 1fr;background-color:var(--guest);background-image:radial-gradient(#ffffff21 1px,transparent 1px);background-size:12px 12px;align-items:center;padding:16px 20px 16px 0;border-radius:6px;gap:6px;margin-bottom:18px;color:#fff}
+#partnerFigure{justify-self:center;width:100%;height:auto;max-width:212px;filter:drop-shadow(0 5px 0 #0002)}
+.speech{padding-block:4px}
+#partnerWhen{font-size:15px;margin-bottom:5px}
+#partnerTitle{font-size:clamp(21px,3vw,28px)}
+#partnerLine{position:relative;margin:12px 0;padding:13px 17px;border-radius:5px;background:white;color:#1b181d;font-size:clamp(18px,2.6vw,23px);font-weight:700;line-height:1.5;text-wrap:balance}
+#partnerLine::before{content:"";position:absolute;top:calc(50% - 6px);left:-8px;border-block:7px solid transparent;border-right:9px solid white}
+#askToday{border-color:#fffa;color:white;font-size:15px;font-weight:700}
+#askToday:focus-visible{outline-color:white}
+#partnerBar{margin-top:14px;display:flex;align-items:center;gap:8px 12px;border-bottom:1px solid var(--line);padding:0 0 12px;flex-wrap:wrap}
+#visitPartner{display:flex;align-items:center;gap:12px;flex:1 1 182px;border:0;padding:0;text-align:start}
+#partnerIcon,.answer img{border-radius:4px;flex:none;image-rendering:auto}
+#partnerLabel{display:block;font-size:20px}
+#partnerLink{display:block;color:var(--acc);font-size:15px;margin-top:3px}
+#askPair{color:var(--acc);border-color:currentColor;font-size:15px;padding-inline:10px;font-weight:700}
+#askPair:hover,#visitPartner:hover,#askToday:hover,.sceneNav button:hover{background:#8882}
+#cycle i.companion{position:relative}
+#cycle i.companion::after{content:"";width:10px;height:10px;position:absolute;top:50%;left:50%;background:var(--guest);box-shadow:0 0 0 2px var(--bg);transform:translate(-50%,-50%) rotate(45deg)}
+#list .guestDay{display:block;font-size:13px;color:var(--acc);font-weight:bold}
+#previewQuote,#previewPartner{margin-top:10px;font-size:15px}
+#previewQuote:empty,#previewPartner:empty{display:none}
+#consult{border:0;border-radius:8px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);max-height:92dvh;overscroll-behavior:contain}
+#consult::backdrop{background:#140e20ad}
+.consultHead,.sceneNav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.consultHead{background:var(--c);color:white;padding:12px 20px;position:sticky;top:0;z-index:1}
+.consultHead h2{font-size:clamp(20px,4.6vw,26px)}
+#consultClose{border-color:#fffa;flex:none;font-size:14px;padding-inline:10px}
+#consultClose:focus-visible{outline-color:white}
+.consultBody{padding:18px 20px 8px}
+.sceneNav{margin:16px 0 8px;justify-content:center;gap:26px;color:var(--acc)}
+.sceneNav button{width:48px;font-size:20px;padding:0}
+#scenePosition{font-size:19px}
+#sceneType,#sceneTitle{text-align:center;text-wrap:balance}
+#sceneTitle{font-size:clamp(21px,4.4vw,26px);margin:5px 0 18px}
+.answer{display:flex;align-items:flex-start;gap:14px;border-top:1px solid var(--line);padding:16px 0;line-height:1.6}
+.answer b{font-size:20px}.answer p{margin-top:4px}
+@media(max-width:520px){
+ #partnerDay{grid-template-columns:30% 1fr;padding:14px 12px 14px 0;gap:6px}
+ #partnerFigure{width:118%;margin-left:-6%}
+ #partnerLine{font-size:17px;padding:10px 11px}
+ #partnerTitle{font-size:20px}#partnerWhen{font-size:14px}
+ #askToday{padding-inline:8px;font-size:14px}
+ .consultHead{padding:10px 14px}.consultBody{padding:14px 14px 4px}.answer{gap:10px}.answer img{width:52px;height:52px}
+ #partnerBar{gap:9px}#visitPartner{gap:8px}#partnerLabel{font-size:17px}
+ #partnerIcon{width:44px;height:44px}#partnerLink{font-size:14px}
+}
+@media(max-width:360px){#askPair{width:100%}}
 .notes{font-size:14px;color:var(--sub);padding-block:26px 60px;display:grid;gap:6px;max-width:1000px}
 </style>
  <section class="in more slow"><h2 id="sh"></h2><div id="cycle" aria-hidden="true"></div><p id="sp"></p><p id="lastCycle" hidden></p><div class="fin" id="sfin" hidden><b></b><span></span><button data-x="open">開く</button></div><div id="four"></div><div class="row" id="srow"><button id="sdone"></button><button id="sfold">たたむ</button></div>
@@ -256,12 +334,13 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
  <section><div class="in more" style="padding-bottom:0"><h2>ほかの一字で読む</h2></div><div class="wall" id="wall"></div></section>
 </main>
 <footer class="in notes">
- <p>TQ v1.2　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
+ <p>TQ v1.3　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
  <p>生年月日、友人のデータ、達成記録、一言メモはこのブラウザの中だけに保存します。記録は生年月日別です。同じ生年月日を入れると、以前の記録を表示します。ブラウザのデータを消したり、長いあいだ開かなかったりすると、消えることがあります。</p>
 </footer>
 
 <script src="nichiun.js" onerror="document.getElementById('loading').hidden=false"></script>
 <script src="jikkuri.js" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="partner.js?v=1.3"></script>
 <script src="revisit.js?v=1.2"></script>
 <script src="records.js?v=1.2" onerror="document.getElementById('loading').hidden=false"></script>
 <script>{
@@ -307,6 +386,10 @@ const persist=()=>{
 };
 if(store.needsMigration())persist();
 const resetView=()=>{peek.clear();who=view=null;off=0;base=today();entering=!birth;};
+const partners=typeof tqPartners==='function'?tqPartners({$,Q,T,shi,md,jump:n=>{
+  off=n-base;draw();
+  const target=$('date');target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
+}}):null;
 const currentRecords=()=>data.records[store.profile(birth)]??{};
 
 const opt=(s,l,a,b,step)=>{let h=`<option value="">${l}</option>`;for(let i=a;step>0?i<=b:i>=b;i+=step)h+=`<option>${i}</option>`;$(s).innerHTML=h};
@@ -321,6 +404,7 @@ $('wall0').onclick=e=>{
   $('previewPic').src=`256/${f}.png`;
   $('previewName').textContent=`「${j}」${nick}`;
   $('previewGrow').textContent=grow;
+  partners?.preview(+b.dataset.i);
   $('preview').showModal();
 };
 $('tryMe').onclick=e=>{e.preventDefault();$('preview').close();$('y').focus()};
@@ -467,9 +551,14 @@ function draw(){
   $('how').textContent=!own?`生まれた日の十二支が「${s}」の人の一字は「${j}」です。日干との組み合わせで十二運が決まり、${Object.keys(JIKKURI[j]).map(x=>T[x]).join('・')}の四つに分かれます。`:`${P?P.name:'あなた'}の生まれた日は、暦では「${KAN[kan(bn)]}${Q[me][1]}」の日です。支の「${Q[me][1]}」で一字が、上の「${KAN[kan(bn)]}」との組み合わせで型が決まります。型は、四柱推命の十二運（${P?P.name:'あなた'}は「${u}」）を借りて、TQ独自の名前を付けたものです。よしあしの順番はありません。`;
   // 一覧は今日を起点にした12日単位。型の課題の初日には目印を付ける。
   const st=base+Math.floor(off/12)*12;
+  const partner=partners?.draw({q,u:own?u:null,n,base,st,friend:!!P});
+  if(own&&partners){
+    const mark=$('cycle').children[6];
+    mark.classList.add('companion');mark.style.setProperty('--guest',Q[partner][5]);
+  }
   $('lh').textContent=st===base?'今日から12日分の予定':'12日分の予定';
   $('range').textContent=`「${j}」の淘げどころ　${md(st)}〜${md(st+11)}`;
-  $('list').innerHTML=Array.from({length:12},(_,i)=>{const m=st+i,x=shi(m),v=NICHIUN[j][x];return `<li><button data-n="${m-base}" style="--k:${Q[x][5]}"${m===n?' aria-current="date"':''}><span>${md(m).replace('（','<wbr>（')}${x===q?'<span class="first">周期の初日</span>':''}</span><i class="dot">${Q[x][0]}</i><span><b>${v[0]}</b><small>${v[2]}</small></span><em>${q===me&&!P&&done[key(m,q)]?'やった':''}</em></button></li>`}).join('');
+  $('list').innerHTML=Array.from({length:12},(_,i)=>{const m=st+i,x=shi(m),v=NICHIUN[j][x];return `<li><button data-n="${m-base}" style="--k:${Q[x][5]}"${m===n?' aria-current="date"':''}><span>${md(m).replace('（','<wbr>（')}${x===q?'<span class="first">周期の初日</span>':x===partner?'<span class="guestDay">相棒の日</span>':''}</span><i class="dot">${Q[x][0]}</i><span><b>${v[0]}</b><small>${v[2]}</small></span><em>${q===me&&!P&&done[key(m,q)]?'やった':''}</em></button></li>`}).join('');
   if(own&&!P)drawJournal(n,q,u,c0,done);
   else hideJournal();
   // シェア：自分の結果だけ。生年月日は入れない
