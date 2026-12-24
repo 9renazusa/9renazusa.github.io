@@ -47,7 +47,7 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
  <p class="dot intro">気になる一字を押すと、どんな人か読めます</p>
  <div class="in">
   <h1>生まれた日の、あなたの一字</h1>
-  <p>あなたの持ち味と、つい裏目に出る癖。その両方を味方にするために、今日できることを一つ。TQでは、それを「淘げどころ（よなげどころ）」と呼びます。</p>
+  <p>あなたの持ち味と、つい裏目に出る癖。その両方を味方にするために、今日できることを一つ。TQでは、それを「淘げどころ（よなげどころ）」と呼びます。12日後に同じ気が巡ると、前に残した記録が届きます。</p>
   <form id="f">
    <label for="y">年<select id="y"></select></label>
    <label for="m">月<select id="m"></select></label>
@@ -131,13 +131,33 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
  </div></section>
  <section class="in day">
   <div class="nav"><p id="date" aria-live="polite"></p><button id="prev" aria-label="前の日">←</button><button id="now">今日</button><button id="next" aria-label="次の日">→</button></div>
+  <aside id="again" aria-labelledby="againTitle" hidden>
+   <div class="pastHead"><i class="dot" id="pastLetter"></i><div><h3 id="againTitle">12日前の自分から</h3><p id="pastDate"></p></div></div>
+   <p id="pastNote" dir="auto"></p>
+   <p id="nextTry"></p>
+   <button id="seePrevious">12日前を開く</button>
+  </aside>
   <div class="fin" id="dfin" hidden><b></b><span></span><button data-x="open">開く</button></div>
   <div id="dbody"><div class="ki"><span id="kb"><img id="ki" alt=""></span><p id="kn"></p></div>
   <h2 id="h"></h2><p class="r" id="r"></p>
   <div class="act"><small id="al"></small><strong id="a"></strong><div class="row"><button id="done"></button><button id="dfold">たたむ</button></div></div></div>
+  <details id="memoBox" hidden>
+   <summary><span id="memoTitle"></span></summary>
+   <label for="memo" id="memoLabel"></label>
+   <textarea id="memo" rows="2" maxlength="120" placeholder="誰に、何をして、どう感じた？" aria-describedby="privacy" autocomplete="off" spellcheck="false"></textarea>
+   <div class="memoTools"><span class="hint" id="memoState"></span><button id="eraseNote" hidden>メモを消す</button><button id="undoNote" hidden>元に戻す</button></div>
+   <p id="privacy" class="hint">メモだけでも残せます。シェアには含まれません。バックアップには含まれます。</p>
+  </details>
   <a id="share" target="_blank" rel="noopener">結果をシェア（X用）</a>
   <button id="pic">画像つきで送る</button><a id="save" target="_blank" rel="noopener">画像を保存</a>
   <p class="hint" id="picm" role="status"></p>
+  <details id="journal" hidden>
+   <summary>これまでの記録<span id="totals"></span></summary>
+   <p class="hint" id="historyHint"></p>
+   <button id="pastShortcut"></button>
+   <ol id="historyRows"></ol>
+   <button id="moreHistory" hidden>さらに見る</button>
+  </details>
  </section>
 
 <style>
@@ -179,9 +199,34 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
 #choice{padding:12px;border:1px solid var(--line);margin-top:8px;border-radius:4px}
 #choice .go{padding-inline:14px}
 @media(max-width:420px){.nav{gap:5px}.nav button{padding-inline:7px}.nav p{font-size:15px}#share,#pic,#save{padding-inline:10px;font-size:14px}.fin{gap:6px;padding-inline:8px}.fin button{padding-inline:7px}}
+/* 今日と12日前。同じ一字を日付と一緒に示す */
+#again,#lastCycle{border-inline-start:4px solid var(--acc);background:color-mix(in oklab,var(--c) 9%,var(--bg));padding:14px 18px;border-radius:0 5px 5px 0}
+#again{margin:0 0 18px}
+.pastHead{display:flex;align-items:center;gap:12px;color:var(--acc)}
+.pastHead h3{font-size:21px}.pastHead i{display:grid;place-items:center;background:var(--k);color:#fff;font-style:normal;border-radius:4px;width:44px;height:44px;font-size:26px;flex:none}
+#pastDate{font-size:14px;color:var(--sub)}
+#pastNote{background:var(--bg);padding:10px 14px;border-radius:4px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}
+#nextTry{margin-top:10px;font-weight:700}
+#seePrevious{color:var(--acc);padding:0;border:0;text-decoration:underline;text-underline-offset:4px;font-size:15px;margin-bottom:-6px}
+#memoBox{margin-top:10px}#memoTitle{overflow-wrap:anywhere}
+#memoBox label{display:block;color:var(--sub);font-size:15px}
+#memo{display:block;width:100%;padding:10px 12px;resize:vertical;background:var(--bg);color:var(--ink);font:inherit;border:1px solid var(--line);border-radius:4px;margin-top:6px}
+.memoTools{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.memoTools button{font-size:14px;border:0;color:var(--acc);padding:0 4px;text-decoration:underline;text-underline-offset:4px}
+#journal{border-block:1px solid var(--line);margin-top:22px;padding:5px 0}
+#journal summary{flex-wrap:wrap}#totals{color:var(--sub);font-size:14px;margin-left:auto;font-weight:500}
+#historyHint{padding-bottom:12px}#historyRows{list-style:none}
+#pastShortcut{color:var(--acc);margin-bottom:14px;font-weight:700}
+#historyRows li{border-top:1px solid var(--line)}
+#historyRows button{display:grid;text-align:start;width:100%;gap:4px;padding:12px 26px 12px 2px;position:relative;border:0}
+#historyRows button::after{content:'›';position:absolute;right:6px;top:50%;transform:translateY(-50%);color:var(--acc);font-size:22px}
+#historyRows button:hover{background:color-mix(in oklab,var(--c) 8%,transparent)}
+#historyRows b{color:var(--acc);font-size:14px}
+#historyRows small{font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--sub)}
+#moreHistory{margin:8px 0 12px;width:100%;color:var(--acc)}
 .notes{font-size:14px;color:var(--sub);padding-block:26px 60px;display:grid;gap:6px;max-width:1000px}
 </style>
- <section class="in more slow"><h2 id="sh"></h2><div id="cycle" aria-hidden="true"></div><p id="sp"></p><div class="fin" id="sfin" hidden><b></b><span></span><button data-x="open">開く</button></div><div id="four"></div><div class="row" id="srow"><button id="sdone"></button><button id="sfold">たたむ</button></div>
+ <section class="in more slow"><h2 id="sh"></h2><div id="cycle" aria-hidden="true"></div><p id="sp"></p><p id="lastCycle" hidden></p><div class="fin" id="sfin" hidden><b></b><span></span><button data-x="open">開く</button></div><div id="four"></div><div class="row" id="srow"><button id="sdone"></button><button id="sfold">たたむ</button></div>
   <details id="rest"><summary></summary><div id="three"></div></details>
   <details><summary>型の決まり方</summary><p id="how"></p></details></section>
  <section class="in more"><h2 id="lh"></h2><p id="range" class="hint"></p><ol id="list"></ol></section>
@@ -199,7 +244,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
   </form>
   <details id="backup"><summary id="backupTitle">バックアップと引っ越し</summary>
    <p class="hint">以前に書き出した文字を下に貼り付けると、復元する内容を選べます。旧版にも対応しています。</p>
-   <p class="hint">本人の生年月日、友人の情報、過去に入力した生年月日ごとの記録が含まれます。人に渡さず、大切に保管してください。</p>
+   <p class="hint">本人の生年月日、友人の情報、過去に入力した生年月日ごとの達成記録と一言メモが含まれます。人に渡さず、大切に保管してください。</p>
    <label for="bk" class="hint">バックアップデータ</label><textarea id="bk" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
    <div class="row"><button id="bin">復元内容を確認</button><button id="bout">書き出してコピー</button></div>
    <div id="choice" hidden><p id="summary"></p>
@@ -211,13 +256,14 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
  <section><div class="in more" style="padding-bottom:0"><h2>ほかの一字で読む</h2></div><div class="wall" id="wall"></div></section>
 </main>
 <footer class="in notes">
- <p>TQ v1.1　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
- <p>生年月日、友人のデータ、達成記録はこのブラウザの中だけに保存します。記録は生年月日別です。同じ生年月日を入れると、以前の記録を表示します。ブラウザのデータを消したり、長いあいだ開かなかったりすると、消えることがあります。</p>
+ <p>TQ v1.2　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
+ <p>生年月日、友人のデータ、達成記録、一言メモはこのブラウザの中だけに保存します。記録は生年月日別です。同じ生年月日を入れると、以前の記録を表示します。ブラウザのデータを消したり、長いあいだ開かなかったりすると、消えることがあります。</p>
 </footer>
 
 <script src="nichiun.js" onerror="document.getElementById('loading').hidden=false"></script>
 <script src="jikkuri.js" onerror="document.getElementById('loading').hidden=false"></script>
-<script src="records.js?v=1.1" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="revisit.js?v=1.2"></script>
+<script src="records.js?v=1.2" onerror="document.getElementById('loading').hidden=false"></script>
 <script>{
 // 十二気：字、支、画像、あだ名、育った姿（下書き）、色（仮）
 const Q=[
@@ -279,6 +325,104 @@ $('wall0').onclick=e=>{
 };
 $('tryMe').onclick=e=>{e.preventDefault();$('preview').close();$('y').focus()};
 
+// 振り返りは本人の画面専用。共有用の文面や画像から切り離す。
+const dated=n=>dt(n).getUTCFullYear()+'/'+md(n);
+let editingDay=null,journalOwner=null,undoText='',rowLimit=12;
+function hideJournal(){
+  for(const id of ['again','memoBox','journal','lastCycle'])$(id).hidden=true;
+  for(const id of ['memoTitle','pastNote','pastDate','nextTry','historyRows','totals','lastCycle'])$(id).textContent='';
+  $('memo').value='';$('journal').open=$('memoBox').open=false;
+  editingDay=journalOwner=null;undoText='';rowLimit=12;
+}
+function drawJournal(n,q,u,start,done){
+  const owner=store.profile(birth);
+  if(journalOwner!==owner)hideJournal();
+  journalOwner=owner;
+  const previous=n===base?store.previous(data,birth,n):null;
+  $('again').hidden=!previous;
+  $('pastNote').textContent=previous?.note??'';
+  $('pastNote').hidden=!previous?.note;
+  if(previous){
+    const [letter,,,,,color]=Q[shi(n)];
+    $('pastLetter').textContent=letter;$('pastLetter').style.setProperty('--k',color);
+    $('pastDate').textContent=md(previous.n)+'　'+(previous.done?'「やった」を記録':'一言メモ');
+    const prompt=(typeof REVISIT==='undefined'?null:REVISIT)?.[Q[q][0]]?.[shi(n)];
+    $('nextTry').textContent=previous.done&&prompt?prompt:'今日は同じようにやってみる？　それとも、少し変えてみる？';
+  }
+  const last=n===base&&done[store.period(start-12,q,u)];
+  $('lastCycle').hidden=!last;
+  $('lastCycle').textContent=last?`前の周期（${md(start-12)}〜${md(start-1)}）に「できた」を記録しました。`+(done[store.period(start,q,u)]?'今期も一つ、積み重ねました。':'今度は、どんな場面で試してみよう？'):'';
+  $('memoBox').hidden=n>base;
+  if(editingDay!==n){
+    $('memoBox').open=false;undoText='';
+    editingDay=n;
+    $('memo').value=n<=base?data.notes[owner]?.[key(n,q)]??'':'';
+    $('memoLabel').textContent=`${md(n)}のメモは、${md(n+12)}にもう一度表示されます。`;
+    if(n+12<=base)$('memoLabel').textContent=dated(n)+'の一言メモ'+(n+12===base?'。今日の画面で振り返れます。':'');
+    updateMemo();
+  }
+  $('journal').hidden=n>base;
+  if(n<=base)drawHistory();
+}
+function updateMemo(status='自動保存'){
+  const value=$('memo').value,has=!!value.trim();
+  $('memoTitle').textContent=has?'一言メモを読む・直す':editingDay===base?'12日後の自分に一言':'この日に一言残す';
+  $('memoState').textContent=`${status}　${value.length} / 120`;
+  $('eraseNote').hidden=!has;$('undoNote').hidden=!undoText;
+}
+function canJournal(){
+  return !entering&&!who&&(view??mine())===mine()&&editingDay===base+off&&editingDay<=today()&&journalOwner===store.profile(birth);
+}
+function saveMemo(){
+  if(!canJournal())return;
+  store.note(data,birth,editingDay,$('memo').value);
+  updateMemo(persist()?'保存済み':'未保存');
+  drawHistory();
+}
+$('memo').oninput=()=>{undoText='';saveMemo()};
+$('eraseNote').onclick=()=>{
+  if(!canJournal())return;
+  undoText=$('memo').value;$('memo').value='';saveMemo();$('undoNote').focus();
+};
+$('undoNote').onclick=()=>{
+  if(!canJournal()||!undoText)return;
+  $('memo').value=undoText;undoText='';saveMemo();$('memo').focus();
+};
+function drawHistory(){
+  const rows=store.history(data,birth,base);
+  const periods=rows.filter(r=>r.isPeriod).length;
+  const days=rows.filter(r=>!r.isPeriod&&r.done).length;
+  const notes=rows.filter(r=>r.note).length;
+  $('totals').textContent=[days&&`やった ${days}日`,periods&&`できた ${periods}回`,notes&&`メモ ${notes}件`].filter(Boolean).join('　');
+  $('pastShortcut').textContent=editingDay===base?`12日前の${md(base-12)}を見る`:'今日の画面に戻る';
+  $('historyHint').textContent=rows.length?'日付を押すと、その日の記録を開けます。':'「やった」「できた」や一言メモを残すと、ここに並びます。';
+  const j=Q[mine()][0],u=unn(no(...birth));
+  $('historyRows').innerHTML=rows.slice(0,rowLimit).map(({n,isPeriod,done,note})=>{
+    const title=isPeriod?`${dated(n)}〜${md(n+11)}　できた`:
+      `${dated(n)}　${Q[shi(n)][0]}の日　${done?'やった':'一言メモ'}`;
+    const task=isPeriod?JIKKURI[j][u][1]:NICHIUN[j][shi(n)][2];
+    return `<li><button data-day="${n}" data-kind="${isPeriod?'period':'day'}"><b>${title}</b><span>${esc(task)}</span>${note?'<small dir="auto">'+esc(note)+'</small>':''}</button></li>`;
+  }).join('');
+  $('moreHistory').hidden=rows.length<=rowLimit;
+}
+$('moreHistory').onclick=()=>{if(canJournal()){rowLimit+=12;drawHistory()}};
+function revisitDay(n,isPeriod){
+  if(!canJournal()||!Number.isInteger(n)||n>base)return;
+  off=n-base;
+  if(!isPeriod)peek.add(key(n,mine()));
+  else peek.add(store.period(n,mine(),unn(no(...birth))));
+  draw();
+  if(!isPeriod&&$('memo').value)$('memoBox').open=true;
+  const heading=$(isPeriod?'sh':'date');
+  heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});
+}
+$('seePrevious').onclick=()=>revisitDay(base-12,false);
+$('pastShortcut').onclick=()=>revisitDay(editingDay===base?base-12:base,false);
+$('historyRows').onclick=e=>{
+  const b=e.target.closest('button');
+  if(b)revisitDay(Number(b.dataset.day),b.dataset.kind==='period');
+};
+
 function draw(){
   $('start').hidden=!entering;$('me').hidden=entering;$('cancel').hidden=!birth;
   const parent=entering?$('initialBackup'):$('pals');
@@ -291,7 +435,7 @@ function draw(){
   $('pendingInfo').textContent=`旧版の記録が${pending.length}件、本人未確認のまま残っています。該当する生年月日を入力すると、同じ一字の記録を引き継げます。`;
   $('attach').hidden=entering||!pending.some(k=>k.endsWith('-'+letter))||!!who||(view!==null&&view!==mine());
   $('attach').textContent=birth?`旧版の「${letter}」の記録を本人に引き継ぐ`:'';
-  if(entering){document.documentElement.style.setProperty('--c','#1f6b4a');return}
+  if(entering){hideJournal();document.documentElement.style.setProperty('--c','#1f6b4a');return}
   const done=currentRecords();
   const B=bd(),P=pal(),me=mine(),q=view??me,[j,s,f,nick,grow,c]=Q[q],n=base+off,k=shi(n),t=NICHIUN[j][k];
   document.documentElement.style.setProperty('--c',c);
@@ -300,7 +444,7 @@ function draw(){
   $('ji').textContent=j;$('nick').textContent=nick;$('grow').textContent=grow;
   $('re').textContent=q===me&&!P?'生年月日を変える':`自分の一字「${Q[shi(no(...birth))][0]}」に戻る`;
   const w=off===0?'今日':off===1?'明日':off===-1?'昨日':'この日';
-  $('date').textContent=md(n)+(off===0?' 今日':off===1?' 明日':off===-1?' 昨日':'');$('now').disabled=off===0;$('now').style.opacity=off?1:.4;
+  $('date').textContent=(dt(n).getUTCFullYear()===dt(base).getUTCFullYear()?'':dt(n).getUTCFullYear()+'/')+md(n)+(off===0?' 今日':off===1?' 明日':off===-1?' 昨日':'');$('now').disabled=off===0;$('now').style.opacity=off?1:.4;
   $('kb').style.setProperty('--k',Q[k][5]);$('ki').src=`icon/${Q[k][2]}.png`;
   $('kn').textContent=`${w}は、${Q[k][1]}の日。「${Q[k][0]}」の気が巡ります。`;
   $('h').textContent=t[0];$('r').textContent=t[1];$('al').textContent=w+'の淘げどころ';$('a').textContent=t[2];
@@ -326,6 +470,8 @@ function draw(){
   $('lh').textContent=st===base?'今日から12日分の予定':'12日分の予定';
   $('range').textContent=`「${j}」の淘げどころ　${md(st)}〜${md(st+11)}`;
   $('list').innerHTML=Array.from({length:12},(_,i)=>{const m=st+i,x=shi(m),v=NICHIUN[j][x];return `<li><button data-n="${m-base}" style="--k:${Q[x][5]}"${m===n?' aria-current="date"':''}><span>${md(m).replace('（','<wbr>（')}${x===q?'<span class="first">周期の初日</span>':''}</span><i class="dot">${Q[x][0]}</i><span><b>${v[0]}</b><small>${v[2]}</small></span><em>${q===me&&!P&&done[key(m,q)]?'やった':''}</em></button></li>`}).join('');
+  if(own&&!P)drawJournal(n,q,u,c0,done);
+  else hideJournal();
   // シェア：自分の結果だけ。生年月日は入れない
   $('share').hidden=!own||!!P;$('picm').textContent='';
   $('pic').hidden=$('share').hidden||!canPic;$('save').hidden=$('share').hidden||canPic;
@@ -369,7 +515,7 @@ $('pf').onsubmit=e=>{e.preventDefault();const name=$('pn').value.trim(),b=PF.map
   const ok=persist();pclear();$('pmsg').textContent=ok?`${name}を保存しました。`:'保存できませんでした。';draw()};
 $('pcancel').onclick=pclear;
 $('plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {id,ed,rm}=b.dataset;
-  if(id){who=id;view=null;off=0;draw();top0()}
+  if(id){clearBackup();who=id;view=null;off=0;draw();top0()}
   if(ed){const p=people.find(p=>p.id===ed);edit=ed;$('pn').value=p.name;PF.forEach((i,x)=>$(i).value=p.b[x]);$('pcancel').hidden=false;$('pf').querySelector('.go').textContent='直して保存';$('pn').focus()}
   if(rm){const old=people,p=people.find(p=>p.id===rm);people=people.filter(p=>p.id!==rm);if(who===rm)who=null;if(edit===rm)pclear();persist();draw();
     $('pmsg').textContent=`${p.name}を消しました。`;const u=document.createElement('button');u.textContent='元に戻す';u.onclick=()=>{people=[...people,p].sort((a,b)=>old.indexOf(a)-old.indexOf(b));persist();$('pmsg').textContent='';draw()};$('pmsg').append(u)}};
@@ -398,13 +544,14 @@ $('bin').onclick=()=>{
     incoming=store.parse(raw);
     const b=incoming.birth;
     const count=Object.values(incoming.records).reduce((n,v)=>n+Object.keys(v).length,0);
+    const notes=Object.values(incoming.notes).reduce((n,v)=>n+Object.keys(v).length,0);
     const switchUser=b&&birth&&store.profile(b)!==store.profile(birth);
     const legacy=raw.tq===1&&count?' 旧版の同じ一字の記録は、この生年月日に引き継ぎます。':'';
-    $('summary').textContent=`本人${b?'は'+b.join('/')+'生まれ':'の登録なし'}。友人${incoming.people.length}人、記録${count}件。`+
+    $('summary').textContent=`本人${b?'は'+b.join('/')+'生まれ':'の登録なし'}。友人${incoming.people.length}人、達成${count}件、メモ${notes}件。`+
       (switchUser?'「本人の情報も復元」を選ぶと、表示する生年月日が切り替わります。':'')+
-      'この端末の記録は残り、同じ生年月日の記録だけがまとまります。'+legacy;
+      'この端末の記録は残り、同じ生年月日の記録だけがまとまります。'+(notes?'同じ日のメモはこの端末の内容を優先します。':'')+legacy;
     $('choice').hidden=false;
-    $('allData').hidden=!b&&!count&&!Object.keys(incoming.pending).length;
+    $('allData').hidden=!b&&!count&&!notes&&!Object.keys(incoming.pending).length;
     $('onlyPeople').disabled=!incoming.people.length;
     if($('allData').hidden&&$('onlyPeople').disabled)throw Error();
   }catch{
@@ -418,7 +565,7 @@ function restore(full){
   data=next;({birth,people}=data);
   const ok=persist();
   pclear();$('pmsg').textContent='';
-  if(full){resetView();$('err').textContent=''}
+  if(full){hideJournal();resetView();$('err').textContent=''}
   clearChoice();$('bk').value='';
   draw();
   $('backup').open=true;

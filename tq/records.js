@@ -1,4 +1,4 @@
-// TQ v1.1。端末内と引っ越し用のデータは同じ形式にする。
+// TQ v1.2。保存先は v1.1 と共通。メモ付きのバックアップは形式 3。
 function tqRecords({Q,no,shi,unn,today}){
   const key='tq-v11', profile=b=>b.join('-');
   const daily=(n,q)=>n+'-'+Q[q][0];
@@ -23,7 +23,7 @@ function tqRecords({Q,no,shi,unn,today}){
     const m=/^(12-)?(-?\d+)-(.)(?:-([^\-]+)-v1)?$/u.exec(k);
     check(m&&v===1);
     const n=Number(m[2]),q=Q.findIndex(a=>a[0]===m[3]);
-    check(Number.isSafeInteger(n)&&String(n)===m[2]&&q>=0&&(!m[1]||shi(n)===q));
+    check(Number.isSafeInteger(n)&&Math.abs(n)<99000000&&String(n)===m[2]&&q>=0&&(!m[1]||shi(n)===q));
     return {n,q,isPeriod:!!m[1],type:m[4]};
   }
   // v1 のキーにあったのは一字と日付だけ。違う一字の記録は本人が選ぶまで保留。
@@ -37,8 +37,8 @@ function tqRecords({Q,no,shi,unn,today}){
     }
   }
   function parse(o){
-    check((o?.tq===1||o?.tq===2)&&Array.isArray(o.people)&&(o.birth===null||valid(o.birth)));
-    const ids=new Set(),data={tq:2,birth:o.birth,people:o.people.map(p=>person(p,ids)),records:{},pending:{}};
+    check([1,2,3].includes(o?.tq)&&Array.isArray(o.people)&&(o.birth===null||valid(o.birth)));
+    const ids=new Set(),data={...empty(),birth:o.birth,people:o.people.map(p=>person(p,ids))};
     const old=o.tq===1?o.done:(o.pending??{});
     check(object(old));
     for(const [k,v] of Object.entries(old)){
@@ -61,9 +61,44 @@ function tqRecords({Q,no,shi,unn,today}){
         data.records[p][k]=1;
       }
     }
+    if(o.tq===3){
+      check(object(o.notes));
+      for(const [p,map] of Object.entries(o.notes)){
+        const b=p.split('-').map(Number);
+        check(valid(b)&&profile(b)===p&&object(map));
+        const q=shi(no(...b));
+        data.notes[p]={};
+        for(const [k,text] of Object.entries(map)){
+          const r=readKey(k,1);
+          check(k===daily(r.n,q)&&typeof text==='string'&&text.trim()&&text.length<=120);
+          data.notes[p][k]=text;
+        }
+      }
+    }
     return data;
   }
-  const empty=()=>({tq:2,birth:null,people:[],records:{},pending:{}});
+  const empty=()=>({tq:3,birth:null,people:[],records:{},pending:{},notes:{}});
+  function note(data,b,n,text){
+    const p=profile(b),k=daily(n,shi(no(...b)));
+    check(n<=today()&&typeof text==='string'&&text.length<=120);
+    if(text.trim())(data.notes[p]??={})[k]=text;
+    else if(data.notes[p]){
+      delete data.notes[p][k];
+      if(!Object.keys(data.notes[p]).length)delete data.notes[p];
+    }
+  }
+  function history(data,b,base){
+    const p=profile(b),done=data.records[p]??{},notes=data.notes[p]??{};
+    return [...new Set([...Object.keys(done),...Object.keys(notes)])].map(k=>{
+      const {n,isPeriod}=readKey(k,1);
+      return {n,isPeriod,done:!!done[k],note:notes[k]??''};
+    }).filter(row=>row.n<=base).sort((a,b)=>b.n-a.n||Number(a.isPeriod)-Number(b.isPeriod));
+  }
+  function previous(data,b,n){
+    const p=profile(b),k=daily(n-12,shi(no(...b)));
+    const done=!!data.records[p]?.[k],note=data.notes[p]?.[k]??'';
+    return done||note?{n:n-12,done,note}:null;
+  }
   function merge(current,incoming,full){
     const data=parse(current),names=new Set(data.people.map(p=>profile(p.b)+'/'+p.name));
     for(const p of incoming.people){
@@ -73,6 +108,8 @@ function tqRecords({Q,no,shi,unn,today}){
     if(full){
       data.birth=incoming.birth??data.birth;
       for(const [p,map] of Object.entries(incoming.records))Object.assign(data.records[p]??={},map);
+      // 同じ日のメモが異なるときは端末側を残す。
+      for(const [p,map] of Object.entries(incoming.notes))data.notes[p]={...map,...data.notes[p]};
       Object.assign(data.pending,incoming.pending);
     }
     return data;
@@ -109,6 +146,6 @@ function tqRecords({Q,no,shi,unn,today}){
     }
     return '';
   }
-  return {load,write,parse,merge,profile,daily,period,id,attach,
+  return {load,write,parse,merge,profile,daily,period,id,attach,note,history,previous,
     needsMigration:()=>legacy||unreadable};
 }
