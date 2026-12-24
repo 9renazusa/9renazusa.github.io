@@ -78,9 +78,12 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
 .day .r{font-size:17px;max-width:36em}
 #pic,#save{display:inline-flex;align-items:center;min-height:44px;margin:14px 0 0 8px;padding:0 16px;border:1px solid var(--line);border-radius:4px;font-size:15px;color:var(--ink);text-decoration:none}#picm:empty{display:none}#picm{margin-top:8px}
 #share{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 20px;border-radius:4px;background:light-dark(#0f0f10,#fff);color:light-dark(#fff,#0f0f10);font-weight:700;text-decoration:none}
+/* 終えた淘げどころは一行にたたむ */
+.fin{display:flex;align-items:center;gap:6px 12px;border:2px solid var(--acc);border-radius:4px;padding:8px 8px 8px 14px}
+.fin b{color:var(--acc);flex:none}.fin span{flex:1;line-height:1.5}.fin button{flex:none;font-size:14px;padding:0 12px}
 .act{margin-top:22px;background:var(--c);color:#fff;padding:18px 20px 20px;border-radius:4px;display:grid;gap:12px}
 .act small{font-size:14px}.act strong{font-size:clamp(20px,4vw,28px);line-height:1.45;font-weight:700}
-.act button{justify-self:start;background:#fff;color:#1b181d;border:0;font-weight:700;padding-inline:20px}
+.act button{background:#fff;color:#1b181d;border:0;font-weight:700;padding-inline:20px}
 .act button[aria-pressed=true]{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
 .act button:focus-visible{outline-color:var(--ink)}
 </style>
@@ -92,9 +95,10 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
  </div></section>
  <section class="in day">
   <div class="nav"><p id="date" aria-live="polite"></p><button id="prev" aria-label="前の日">←</button><button id="now">今日</button><button id="next" aria-label="次の日">→</button></div>
-  <div class="ki"><span id="kb"><img id="ki" alt=""></span><p id="kn"></p></div>
+  <div class="fin" id="dfin" hidden><b></b><span></span><button data-x="open">開く</button></div>
+  <div id="dbody"><div class="ki"><span id="kb"><img id="ki" alt=""></span><p id="kn"></p></div>
   <h2 id="h"></h2><p class="r" id="r"></p>
-  <div class="act"><small id="al"></small><strong id="a"></strong><button id="done"></button></div>
+  <div class="act"><small id="al"></small><strong id="a"></strong><div class="row"><button id="done"></button><button id="dfold">たたむ</button></div></div></div>
   <a id="share" target="_blank" rel="noopener">結果をシェア（X用）</a>
   <button id="pic">画像つきで送る</button><a id="save" target="_blank" rel="noopener">画像を保存</a>
   <p class="hint" id="picm" role="status"></p>
@@ -117,7 +121,7 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
 .ty p{max-width:38em}
 @media(min-width:700px){#four.all{grid-template-columns:repeat(2,minmax(0,1fr))}#three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #three .ty{border-width:1px}#three strong{font-size:16px}
-#sdone{justify-self:start;border:2px solid var(--acc);font-weight:700}#sdone[aria-pressed=true]{background:var(--c);color:#fff}
+#done,#sdone{font-size:16px;padding:0 20px}#sdone{border:2px solid var(--acc);font-weight:700}#sdone[aria-pressed=true]{background:var(--c);color:#fff}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--acc);font-weight:700}summary::before{content:"＋"}[open]>summary::before{content:"−"}
 .pals{display:grid;gap:12px}.pals h2{margin:0}.hint{color:var(--sub);font-size:15px}
 #plist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}#plist:empty{display:none}
@@ -133,7 +137,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
 @media(max-width:480px){#pf label:first-child{flex-basis:100%}}
 .notes{font-size:14px;color:var(--sub);padding-block:26px 60px;display:grid;gap:6px;max-width:1000px}
 </style>
- <section class="in more slow"><h2 id="sh"></h2><p id="sp"></p><div id="four"></div><button id="sdone"></button>
+ <section class="in more slow"><h2 id="sh"></h2><p id="sp"></p><div class="fin" id="sfin" hidden><b></b><span></span><button data-x="open">開く</button></div><div id="four"></div><div class="row" id="srow"><button id="sdone"></button><button id="sfold">たたむ</button></div>
   <details id="rest"><summary></summary><div id="three"></div></details>
   <details><summary>型の決まり方</summary><p id="how"></p></details></section>
  <section class="in more"><h2 id="lh"></h2><ol id="list"></ol></section>
@@ -195,6 +199,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}cat
 const SITE='https://9renazusa.github.io/tq/',here=location.href.startsWith(SITE);let pic=null;
 const canPic=(()=>{try{return here&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]})}catch{return false}})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const peek=new Set();  // 終えたあとに「開く」を押したもの
 let people=load('tq-people',[]),who=null,edit=null;  // 友人：[{id,name,b:[年,月,日]}]。who は表示中の友人のid
 let birth=load('tq-birth',null),done=load('tq-done',{}),view=null,off=0,base=today();
 const pal=()=>people.find(p=>p.id===who),bd=()=>pal()?.b??birth;
@@ -220,6 +225,7 @@ function draw(){
   $('kn').textContent=`${w}は、${Q[k][1]}の日。「${Q[k][0]}」の気が巡ります。`;
   $('h').textContent=t[0];$('r').textContent=t[1];$('al').textContent=w+'の淘げどころ';$('a').textContent=t[2];
   const ok=!!done[key(n,q)];$('done').hidden=q!==me||!!P||off>0;$('done').setAttribute('aria-pressed',ok);$('done').textContent=ok?'やった（取り消す）':'やった';
+  fold('d',key(n,q),ok&&q===me&&!P&&off<=0,'やった',t[2],['dbody']);
   // 同じ一字の中の四つの型。12日の区切りは、自分の一字が巡る日から
   const bn=no(...B),u=unn(bn),own=q===me,c0=n-((k-q)%12+12)%12,sk='12-'+key(c0,q);
   const card=x=>`<div class="ty"><h3>${T[x]}の${j}</h3><p>${JIKKURI[j][x][0]}</p><strong>${JIKKURI[j][x][1]}</strong></div>`;
@@ -230,6 +236,7 @@ function draw(){
   $('three').innerHTML=Object.keys(JIKKURI[j]).filter(x=>x!==u).map(card).join('');
   $('rest').hidden=!own;$('rest').firstElementChild.textContent=`ほかの型の「${j}」を読む`;
   $('sdone').hidden=!own||!!P||c0>base;$('sdone').setAttribute('aria-pressed',!!done[sk]);$('sdone').textContent=done[sk]?'できた（取り消す）':'できた';$('sdone').dataset.k=sk;
+  fold('s',sk,!!done[sk]&&own&&!P&&c0<=base,'できた',JIKKURI[j][u][1],['four','srow','sp']);$('srow').hidden||=$('sdone').hidden;
   $('how').textContent=`${P?P.name:'あなた'}の生まれた日は、暦では「${KAN[kan(bn)]}${Q[me][1]}」の日です。支の「${Q[me][1]}」で一字が、上の「${KAN[kan(bn)]}」との組み合わせで型が決まります。型は、四柱推命の十二運（${P?P.name:'あなた'}は「${u}」）を借りて、TQ独自の名前を付けたものです。よしあしの順番はありません。`;
   $('lh').textContent=`「${j}」の12日`;
   // 一周は、表示中の日を含む12日のまとまり（今日を先頭に数える）
@@ -251,6 +258,11 @@ $('pic').onclick=async()=>{const {f,tx}=pic;try{
   const r=await fetch(`s/${f}.png`);if(!r.ok)throw 0;
   await navigator.share({files:[new File([await r.blob()],`TQ_${f}.png`,{type:'image/png'})],text:tx})}
   catch(e){if(e?.name!=='AbortError')$('picm').textContent='共有画面を開けませんでした。もう一度押してみてください。'}};
+// 終えたら一行にたたむ。「開く」で元の表示に戻せる
+function fold(i,k,fin,label,text,parts){
+  const shut=fin&&!peek.has(k),f=$(i+'fin');f.hidden=!shut;f.dataset.k=k;
+  f.children[0].textContent=label;f.children[1].textContent=text;
+  parts.forEach(x=>$(x).hidden=shut);$(i+'fold').hidden=!fin}
 function drawPals(){
   const k=shi(base);
   $('plist').innerHTML=people.map(p=>{const n=no(...p.b),x=shi(n),a=Q[x];return `<li><button class="p" data-id="${esc(p.id)}" style="--k:${a[5]}"${p.id===who&&view===null?' aria-current="true"':''}><span><img src="icon/${a[2]}.png" alt=""></span><span><b>${esc(p.name)}</b><small>${T[unn(n)]}の${a[0]}。今日は「${NICHIUN[a[0]][k][0]}」</small></span></button><button class="s" data-ed="${esc(p.id)}" aria-label="${esc(p.name)}を直す">直す</button><button class="s" data-rm="${esc(p.id)}" aria-label="${esc(p.name)}を消す">消す</button></li>`}).join('');
@@ -288,8 +300,12 @@ $('bin').onclick=()=>{let o;try{o=JSON.parse($('bk').value)}catch{}
   if(o.done&&typeof o.done==='object')for(const k in o.done)done[k]=1;
   const ok=save('tq-people',people)&&save('tq-done',done);$('bmsg').textContent=ok?`${n}人を追加し、記録を合わせました。`:NG;draw()};
 $('prev').onclick=()=>{off--;draw()};$('next').onclick=()=>{off++;draw()};$('now').onclick=()=>{off=0;draw()};
-$('done').onclick=()=>{const k=key(base+off,mine());done[k]?delete done[k]:done[k]=1;save('tq-done',done);draw()};
-$('sdone').onclick=e=>{const k=e.currentTarget.dataset.k;done[k]?delete done[k]:done[k]=1;save('tq-done',done);draw()};
+const flip=k=>{done[k]?delete done[k]:done[k]=1;peek.delete(k);save('tq-done',done);draw()};
+for(const [i,btn] of [['d','done'],['s','sdone']]){
+  const f=$(i+'fin'),to=()=>(f.hidden?$(btn):f.children[2]).focus({preventScroll:true});
+  $(btn).onclick=()=>{flip(f.dataset.k);to()};
+  $(i+'fold').onclick=()=>{peek.delete(f.dataset.k);draw();to()};
+  f.onclick=e=>{const x=e.target.dataset.x;if(x==='open'){peek.add(f.dataset.k);draw();$(btn).focus({preventScroll:true})}}
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){off=+b.dataset.n;draw();$('date').scrollIntoView({block:'start'})}};
 $('wall').onclick=e=>{const b=e.target.closest('button');if(b){view=+b.dataset.i;draw();top0()}};
 // 開いたまま日付が変わったら、今日に合わせ直す
