@@ -43,32 +43,66 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
 @media(max-width:600px){.wall{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 <main id="start" hidden>
- <div class="wall" id="wall0" aria-hidden="true"></div>
+ <div class="wall" id="wall0" role="group" aria-label="気になる一字を見る"></div>
+ <p class="dot intro">気になる一字を押すと、どんな人か読めます</p>
  <div class="in">
   <h1>生まれた日の、あなたの一字</h1>
-  <p>十二の気から、生まれた日の一字を出します。毎日、その日の気と掛け合わせて「今日の淘（よな）げどころ」を一つ届けます。</p>
+  <p>あなたの持ち味と、つい裏目に出る癖。その両方を味方にするために、今日できることを一つ。TQでは、それを「淘げどころ（よなげどころ）」と呼びます。</p>
   <form id="f">
    <label for="y">年<select id="y"></select></label>
    <label for="m">月<select id="m"></select></label>
    <label for="d">日<select id="d"></select></label>
-   <button class="go">一字を出す</button>
+   <button class="go">一字を出す</button><button type="button" id="cancel" hidden>元の結果に戻る</button>
    <p id="err" role="alert"></p>
   </form>
+  <div id="initialBackup"></div>
  </div>
 </main>
+<dialog id="preview" aria-labelledby="previewName">
+ <div class="sample"><div class="dot">十二気の紹介</div>
+ <img id="previewPic" width="192" height="192" alt="">
+ <h2 id="previewName"></h2>
+ <div class="growth"><span class="dot">育つと</span><strong id="previewGrow"></strong></div></div>
+ <form method="dialog"><button>閉じる</button><button class="go" id="tryMe">自分の一字を出す</button></form>
+</dialog>
+<p id="notice" role="alert" hidden></p>
+<p id="loading" class="in hint" hidden>読み込みが完了しませんでした。通信状態を確認して、もう一度ページを開いてください。</p>
 
 <style>
 .hero{background:var(--c);color:#fff}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:8px}
 .bar b{font-size:24px;margin-right:auto}.bar button{border-color:#ffffff88;font-size:14px}
 .bar button:focus-visible{outline-color:#fff}
-.who{display:grid;grid-template-columns:256px minmax(0,1fr);align-items:center;gap:0}
-.who img{width:256px;height:256px;margin-left:-28px}
-.who .big{margin-bottom:.09em;font-size:clamp(92px,17vw,190px);line-height:1}
-.who h1{font-size:clamp(19px,3.4vw,32px)}
-.who p{font-size:15px;margin-top:6px}
-@media(max-width:480px){.who{grid-template-columns:200px minmax(0,1fr)}.who img{margin-left:-36px}}
-@media(min-width:700px){.who{grid-template-columns:400px minmax(0,1fr)}.who img{width:384px;height:384px;margin:0}}
+.who{display:grid;grid-template-columns:min(43%,352px) 1fr;grid-template-rows:auto auto;align-items:center;gap:0 2%;padding:8px 0 26px}
+.who img{width:100%;height:auto;grid-row:1/3}
+.who .big{margin:.03em 0 .09em;font-size:clamp(80px,16vw,156px);line-height:1}
+.who h1{font-size:clamp(19px,3.6vw,32px);text-wrap:balance}
+.who p{font-size:15px;margin-top:4px;overflow-wrap:anywhere}
+.growth{display:grid;justify-items:start;gap:6px;border-top:1px solid #ffffff80;padding-top:14px;margin-top:12px}
+.growth span{background:#fff;color:var(--c);padding:3px 9px;font-size:15px;border-radius:2px}
+.growth strong{font-size:clamp(20px,3.2vw,28px);line-height:1.45;text-wrap:balance}
+.intro{text-align:center;color:var(--sub);font-size:14px;padding:14px 6px 0}
+#start .in{padding-top:22px}
+#preview{border:0;border-radius:8px;padding:0;width:min(402px,94vw);background:var(--bg);color:var(--ink);max-height:92dvh}
+#preview::backdrop{background:#140e20ad}
+.sample{background:var(--c);color:white;padding:18px 22px 22px;text-align:center}
+.sample img{margin:auto;width:min(210px,36vh,100%);height:auto}
+.sample h2{font-size:clamp(21px,5vw,26px);text-wrap:balance}
+.sample .growth{justify-items:center}.sample strong{font-size:21px}
+#preview form{justify-content:center;align-items:center;padding:15px 10px;gap:8px}
+#preview .go{padding-inline:14px}
+#notice{position:sticky;top:0;z-index:2;background:#ffecb7;color:#41280c;padding:9px 16px;font-size:15px}
+@media(max-width:660px){
+ .who{grid-template-columns:40% 1fr;gap:0 5%;padding:4px 0 18px}
+ .who img{grid-row:1;width:122%;margin-left:-14%}
+ .who .growth{grid-column:1/-1;display:flex;gap:12px;align-items:center}
+ .growth span{flex:none}
+ .bar{gap:6px}.bar button{padding:0 9px}
+ #wall0>*{padding-top:7px;gap:1px}#wall0 img{width:min(100%,10svh,98px)}
+ #wall0 .dot{font-size:19px}
+ #start h1{font-size:clamp(22px,6.6vw,34px)}
+ #f,#pf{column-gap:8px}form select{padding-inline:8px}
+}
 .day{padding-block:18px 40px}
 .nav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .nav p{flex:1;font-size:17px;font-weight:500}.nav button{min-width:44px;font-size:14px;padding:0 10px}
@@ -91,7 +125,9 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
  <section class="hero"><div class="in">
   <div class="bar"><b class="dot">TQ</b><button id="go2">みんな</button><button id="re">生年月日を変える</button></div>
   <div class="who"><img id="fig" alt=""><div>
-   <p id="lead"></p><div class="big dot" id="ji"></div><h1 id="nick"></h1><p id="type"></p><p id="grow"></p></div></div>
+   <p id="lead"></p><div class="big dot" id="ji"></div><h1 id="nick"></h1><p id="type"></p></div>
+   <div class="growth"><span class="dot">育つと</span><strong id="grow"></strong></div>
+  </div>
  </div></section>
  <section class="in day">
   <div class="nav"><p id="date" aria-live="polite"></p><button id="prev" aria-label="前の日">←</button><button id="now">今日</button><button id="next" aria-label="次の日">→</button></div>
@@ -135,12 +171,20 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
 #bk{font-size:16px;margin:4px 0 8px;display:block}.row{display:flex;flex-wrap:wrap;gap:8px}
 .er{color:light-dark(#b3261e,#ff9d94);flex-basis:100%}.pals p:empty{display:none}
 @media(max-width:480px){#pf label:first-child{flex-basis:100%}}
+#cycle{display:flex;gap:4px}#cycle i{height:6px;background:var(--line);flex:1}#cycle .past{background:color-mix(in oklab,var(--acc) 48%,var(--bg))}#cycle .current{background:var(--acc)}
+#range{margin:-4px 0 12px}
+#list .first{font-size:13px;font-weight:bold;color:var(--acc);display:block}
+#backup{border-top:1px solid var(--line);padding-top:6px}
+#backup p{margin-block:6px}#backup button{font-size:15px}
+#choice{padding:12px;border:1px solid var(--line);margin-top:8px;border-radius:4px}
+#choice .go{padding-inline:14px}
+@media(max-width:420px){.nav{gap:5px}.nav button{padding-inline:7px}.nav p{font-size:15px}#share,#pic,#save{padding-inline:10px;font-size:14px}.fin{gap:6px;padding-inline:8px}.fin button{padding-inline:7px}}
 .notes{font-size:14px;color:var(--sub);padding-block:26px 60px;display:grid;gap:6px;max-width:1000px}
 </style>
- <section class="in more slow"><h2 id="sh"></h2><p id="sp"></p><div class="fin" id="sfin" hidden><b></b><span></span><button data-x="open">開く</button></div><div id="four"></div><div class="row" id="srow"><button id="sdone"></button><button id="sfold">たたむ</button></div>
+ <section class="in more slow"><h2 id="sh"></h2><div id="cycle" aria-hidden="true"></div><p id="sp"></p><div class="fin" id="sfin" hidden><b></b><span></span><button data-x="open">開く</button></div><div id="four"></div><div class="row" id="srow"><button id="sdone"></button><button id="sfold">たたむ</button></div>
   <details id="rest"><summary></summary><div id="three"></div></details>
   <details><summary>型の決まり方</summary><p id="how"></p></details></section>
- <section class="in more"><h2 id="lh"></h2><ol id="list"></ol></section>
+ <section class="in more"><h2 id="lh"></h2><p id="range" class="hint"></p><ol id="list"></ol></section>
  <section class="in more pals" id="pals"><h2>みんなの一字</h2>
   <p class="hint">友人や知人を保存しておくと、その人の一字と今日の淘げどころをすぐに見られます。</p>
   <ul id="plist"></ul>
@@ -153,20 +197,27 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
    <button class="go">保存する</button><button type="button" id="pcancel" hidden>やめる</button>
    <p class="er" id="perr" role="alert"></p>
   </form>
-  <details><summary>バックアップと引っ越し</summary>
-   <p class="hint">保存したデータを文字にしてコピーできます。別の端末やブラウザでは、それを貼り付けて読み込みます。友人の生年月日も含まれるので、人には渡さないでください。</p>
-   <label for="bk" class="hint">データ</label><textarea id="bk" rows="4" spellcheck="false"></textarea>
-   <div class="row"><button id="bout">書き出してコピー</button><button id="bin">貼り付けたデータを読み込む</button></div>
-   <p id="bmsg" role="status"></p></details></section>
+  <details id="backup"><summary id="backupTitle">バックアップと引っ越し</summary>
+   <p class="hint">以前に書き出した文字を下に貼り付けると、復元する内容を選べます。旧版にも対応しています。</p>
+   <p class="hint">本人の生年月日、友人の情報、過去に入力した生年月日ごとの記録が含まれます。人に渡さず、大切に保管してください。</p>
+   <label for="bk" class="hint">バックアップデータ</label><textarea id="bk" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+   <div class="row"><button id="bin">復元内容を確認</button><button id="bout">書き出してコピー</button></div>
+   <div id="choice" hidden><p id="summary"></p>
+    <div class="row"><button id="allData" class="go">本人の情報も復元</button><button id="onlyPeople">友人だけ追加</button><button id="stopImport">やめる</button></div>
+   </div>
+   <p id="bmsg" role="status"></p>
+   <p class="hint" id="pendingInfo" hidden></p><button id="attach" hidden></button>
+  </details></section>
  <section><div class="in more" style="padding-bottom:0"><h2>ほかの一字で読む</h2></div><div class="wall" id="wall"></div></section>
 </main>
 <footer class="in notes">
- <p>TQの試作版です。日付は、お使いの端末の午前0時で切り替わります。</p>
- <p>生年月日、友人のデータ、「やった」の記録は、このブラウザの中だけに保存され、どこにも送られません。ブラウザのデータを消したり、長いあいだ開かなかったりすると、消えることがあります。</p>
+ <p>TQ v1.1　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
+ <p>生年月日、友人のデータ、達成記録はこのブラウザの中だけに保存します。記録は生年月日別です。同じ生年月日を入れると、以前の記録を表示します。ブラウザのデータを消したり、長いあいだ開かなかったりすると、消えることがあります。</p>
 </footer>
 
-<script src="nichiun.js"></script>
-<script src="jikkuri.js"></script>
+<script src="nichiun.js" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="jikkuri.js" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="records.js?v=1.1" onerror="document.getElementById('loading').hidden=false"></script>
 <script>{
 // 十二気：字、支、画像、あだ名、育った姿（下書き）、色（仮）
 const Q=[
@@ -194,30 +245,59 @@ const unn=n=>{const k=kan(n),b=shi(n);return UN[((k%2?ST[k]-b:b-ST[k])%12+12)%12
 const today=()=>{const t=new Date();return no(t.getFullYear(),t.getMonth()+1,t.getDate())};
 const dt=n=>new Date(Date.UTC(2000,0,1+n));
 const md=n=>{const t=dt(n);return `${t.getUTCMonth()+1}/${t.getUTCDate()}（${W[t.getUTCDay()]}）`};
-const load=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const store=tqRecords({Q,no,shi,unn,today});
+const notice=msg=>{$('notice').hidden=!msg;$('notice').textContent=msg};
 const SITE='https://9renazusa.github.io/tq/',here=location.href.startsWith(SITE);let pic=null;
 const canPic=(()=>{try{return here&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]})}catch{return false}})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const peek=new Set();  // 終えたあとに「開く」を押したもの
-let people=load('tq-people',[]),who=null,edit=null;  // 友人：[{id,name,b:[年,月,日]}]。who は表示中の友人のid
-let birth=load('tq-birth',null),done=load('tq-done',{}),view=null,off=0,base=today();
+let data=store.load(),{birth,people}=data,entering=!birth;
+let who=null,edit=null,view=null,off=0,base=today();
 const pal=()=>people.find(p=>p.id===who),bd=()=>pal()?.b??birth;
-const mine=()=>shi(no(...bd())),key=(n,q)=>n+'-'+Q[q][0];
+const mine=()=>shi(no(...bd())),key=store.daily;
+const persist=()=>{
+  data.birth=birth;data.people=people;
+  const msg=store.write(data);notice(msg);return !msg;
+};
+if(store.needsMigration())persist();
+const resetView=()=>{peek.clear();who=view=null;off=0;base=today();entering=!birth;};
+const currentRecords=()=>data.records[store.profile(birth)]??{};
 
 const opt=(s,l,a,b,step)=>{let h=`<option value="">${l}</option>`;for(let i=a;step>0?i<=b:i>=b;i+=step)h+=`<option>${i}</option>`;$(s).innerHTML=h};
 const Y=new Date().getFullYear();opt('y','----',Y,1900,-1);opt('m','--',1,12,1);opt('d','--',1,31,1);opt('py','----',Y,1900,-1);opt('pm','--',1,12,1);opt('pd','--',1,31,1);
-$('wall0').innerHTML=Q.map(q=>`<div style="--c:${q[5]}"><img src="icon/${q[2]}.png" alt="" width="128" height="128"><span class="dot">${q[0]}</span></div>`).join('');
-$('wall').innerHTML=Q.map((q,i)=>`<button data-i="${i}" style="--c:${q[5]}"><img src="icon/${q[2]}.png" alt="" width="128" height="128"><span class="dot">${q[0]}</span></button>`).join('');
+for(const id of ['wall0','wall']){
+  $(id).innerHTML=Q.map(([j,,f,,,c],i)=>`<button data-i="${i}" aria-label="「${j}」${id==='wall0'?'の紹介を見る':'で読む'}" style="--c:${c}"><img src="icon/${f}.png" alt="" width="128" height="128"><span class="dot">${j}</span></button>`).join('');
+}
+$('wall0').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const [j,,f,nick,grow,c]=Q[+b.dataset.i];
+  $('preview').style.setProperty('--c',c);
+  $('previewPic').src=`256/${f}.png`;
+  $('previewName').textContent=`「${j}」${nick}`;
+  $('previewGrow').textContent=grow;
+  $('preview').showModal();
+};
+$('tryMe').onclick=e=>{e.preventDefault();$('preview').close();$('y').focus()};
 
 function draw(){
-  $('start').hidden=!!birth;$('me').hidden=!birth;
-  if(!birth){document.documentElement.style.setProperty('--c','#1f6b4a');return}
+  $('start').hidden=!entering;$('me').hidden=entering;$('cancel').hidden=!birth;
+  const parent=entering?$('initialBackup'):$('pals');
+  if($('backup').parentElement!==parent)parent.append($('backup'));
+  $('backupTitle').textContent=entering?'前の記録を引き継ぐ':'バックアップと引っ越し';
+  $('bout').hidden=!birth&&!people.length&&!Object.keys(data.pending).length;
+  const pending=Object.keys(data.pending);
+  const letter=birth&&Q[shi(no(...birth))][0];
+  $('pendingInfo').hidden=!pending.length;
+  $('pendingInfo').textContent=`旧版の記録が${pending.length}件、本人未確認のまま残っています。該当する生年月日を入力すると、同じ一字の記録を引き継げます。`;
+  $('attach').hidden=entering||!pending.some(k=>k.endsWith('-'+letter))||!!who||(view!==null&&view!==mine());
+  $('attach').textContent=birth?`旧版の「${letter}」の記録を本人に引き継ぐ`:'';
+  if(entering){document.documentElement.style.setProperty('--c','#1f6b4a');return}
+  const done=currentRecords();
   const B=bd(),P=pal(),me=mine(),q=view??me,[j,s,f,nick,grow,c]=Q[q],n=base+off,k=shi(n),t=NICHIUN[j][k];
   document.documentElement.style.setProperty('--c',c);
   $('fig').src=`256/${f}.png`;$('fig').alt=`${j}のキャラクター`;
   $('lead').textContent=q===me?(P?P.name+'・':'')+`${B[1]}月${B[2]}日生まれ`:'ほかの一字';
-  $('ji').textContent=j;$('nick').textContent=nick;$('grow').textContent='育つと、'+grow;
+  $('ji').textContent=j;$('nick').textContent=nick;$('grow').textContent=grow;
   $('re').textContent=q===me&&!P?'生年月日を変える':`自分の一字「${Q[shi(no(...birth))][0]}」に戻る`;
   const w=off===0?'今日':off===1?'明日':off===-1?'昨日':'この日';
   $('date').textContent=md(n)+(off===0?' 今日':off===1?' 明日':off===-1?' 昨日':'');$('now').disabled=off===0;$('now').style.opacity=off?1:.4;
@@ -227,37 +307,41 @@ function draw(){
   const ok=!!done[key(n,q)];$('done').hidden=q!==me||!!P||off>0;$('done').setAttribute('aria-pressed',ok);$('done').textContent=ok?'やった（取り消す）':'やった';
   fold('d',key(n,q),ok&&q===me&&!P&&off<=0,'やった',t[2],['dbody']);
   // 同じ一字の中の四つの型。12日の区切りは、自分の一字が巡る日から
-  const bn=no(...B),u=unn(bn),own=q===me,c0=n-((k-q)%12+12)%12,sk='12-'+key(c0,q);
+  const bn=no(...B),u=unn(bn),own=q===me,c0=n-((k-q)%12+12)%12,sk=store.period(c0,q,u);
   const card=x=>`<div class="ty"><h3>${T[x]}の${j}</h3><p>${JIKKURI[j][x][0]}</p><strong>${JIKKURI[j][x][1]}</strong></div>`;
   $('type').hidden=!own;$('type').textContent=T[u]+'の'+j;
-  $('sh').textContent=own?'この12日で、じっくり淘げる':`「${j}」の四つの型`;
-  $('sp').textContent=own?`${md(c0)}から${md(c0+11)}までに、一度できれば十分です。`:'同じ一字でも、癖の出方は生まれた日で四つに分かれます。';
+  const pos=n-c0+1,when=c0>base?'周期（先読み）':c0+11<base?'周期（過去）':'今期';
+  $('sh').textContent=own?`${j}の${when}　${pos}日目／12日`:`「${j}」の四つの型`;
+  $('cycle').hidden=!own;
+  $('cycle').innerHTML=Array.from({length:12},(_,i)=>`<i class="${i+1===pos?'current':i<pos?'past':''}"></i>`).join('');
+  $('sp').textContent=own?`${md(c0)}〜${md(c0+11)}。「${j}」の日から始まる12日間の淘げどころです。一度できれば十分です。`:'同じ一字でも、癖の出方は生まれた日で四つに分かれます。';
   $('four').className=own?'':'all';$('four').innerHTML=own?card(u):Object.keys(JIKKURI[j]).map(card).join('');
   $('three').innerHTML=Object.keys(JIKKURI[j]).filter(x=>x!==u).map(card).join('');
   $('rest').hidden=!own;$('rest').firstElementChild.textContent=`ほかの型の「${j}」を読む`;
-  $('sdone').hidden=!own||!!P||c0>base;$('sdone').setAttribute('aria-pressed',!!done[sk]);$('sdone').textContent=done[sk]?'できた（取り消す）':'できた';$('sdone').dataset.k=sk;
-  fold('s',sk,!!done[sk]&&own&&!P&&c0<=base,'できた',JIKKURI[j][u][1],['four','srow','sp']);$('srow').hidden||=$('sdone').hidden;
-  $('how').textContent=`${P?P.name:'あなた'}の生まれた日は、暦では「${KAN[kan(bn)]}${Q[me][1]}」の日です。支の「${Q[me][1]}」で一字が、上の「${KAN[kan(bn)]}」との組み合わせで型が決まります。型は、四柱推命の十二運（${P?P.name:'あなた'}は「${u}」）を借りて、TQ独自の名前を付けたものです。よしあしの順番はありません。`;
-  $('lh').textContent=`「${j}」の12日`;
-  // 一周は、表示中の日を含む12日のまとまり（今日を先頭に数える）
+  $('sdone').hidden=!own||!!P||off>0;$('sdone').setAttribute('aria-pressed',!!done[sk]);$('sdone').textContent=done[sk]?'できた（取り消す）':'できた';$('sdone').dataset.k=sk;
+  fold('s',sk,!!done[sk]&&own&&!P&&off<=0,'できた',own?JIKKURI[j][u][1]:'',['four','srow']);$('srow').hidden||=$('sdone').hidden;
+  $('how').textContent=!own?`生まれた日の十二支が「${s}」の人の一字は「${j}」です。日干との組み合わせで十二運が決まり、${Object.keys(JIKKURI[j]).map(x=>T[x]).join('・')}の四つに分かれます。`:`${P?P.name:'あなた'}の生まれた日は、暦では「${KAN[kan(bn)]}${Q[me][1]}」の日です。支の「${Q[me][1]}」で一字が、上の「${KAN[kan(bn)]}」との組み合わせで型が決まります。型は、四柱推命の十二運（${P?P.name:'あなた'}は「${u}」）を借りて、TQ独自の名前を付けたものです。よしあしの順番はありません。`;
+  // 一覧は今日を起点にした12日単位。型の課題の初日には目印を付ける。
   const st=base+Math.floor(off/12)*12;
-  $('list').innerHTML=Array.from({length:12},(_,i)=>{const m=st+i,x=shi(m),v=NICHIUN[j][x];return `<li><button data-n="${m-base}" style="--k:${Q[x][5]}"${m===n?' aria-current="date"':''}><span>${md(m).replace('（','<wbr>（')}</span><i class="dot">${Q[x][0]}</i><span><b>${v[0]}</b><small>${v[2]}</small></span><em>${q===me&&!P&&done[key(m,q)]?'やった':''}</em></button></li>`}).join('');
+  $('lh').textContent=st===base?'今日から12日分の予定':'12日分の予定';
+  $('range').textContent=`「${j}」の淘げどころ　${md(st)}〜${md(st+11)}`;
+  $('list').innerHTML=Array.from({length:12},(_,i)=>{const m=st+i,x=shi(m),v=NICHIUN[j][x];return `<li><button data-n="${m-base}" style="--k:${Q[x][5]}"${m===n?' aria-current="date"':''}><span>${md(m).replace('（','<wbr>（')}${x===q?'<span class="first">周期の初日</span>':''}</span><i class="dot">${Q[x][0]}</i><span><b>${v[0]}</b><small>${v[2]}</small></span><em>${q===me&&!P&&done[key(m,q)]?'やった':''}</em></button></li>`}).join('');
   // シェア：自分の結果だけ。生年月日は入れない
   $('share').hidden=!own||!!P;$('picm').textContent='';
   $('pic').hidden=$('share').hidden||!canPic;$('save').hidden=$('share').hidden||canPic;
   if(own&&!P){
-    const tx=`私の一字は「${j}」。${nick}（${T[u]}）\n${off===0?'今日':md(n)}の淘げどころ：${t[2]}\n\n#TQ占い\n`,link=`${SITE}s/${f}.html`;
+    const tx=`私の一字は【${j}】（${T[u]}）\n${nick}。\n育つと、${grow}。\n\n${off===0?'今日':md(n)}の淘げどころ\n${t[2]}\n\nあなたの一字は？ #TQ占い\n`,link=`${SITE}s/${f}.html?v=1.1`;
     $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(tx)+'&url='+encodeURIComponent(link);
-    $('save').href=(here?'':SITE)+`s/${f}.png`;$('save').download=`TQ_${j}.png`;pic={f,tx:tx+SITE};
+    $('save').href=(here?'':SITE)+`s/${f}.png?v=1.1`;$('save').download=`TQ_${j}.png`;pic={f,tx:tx+SITE};
   }
   drawPals();
   document.querySelectorAll('#wall button').forEach((b,i)=>b.setAttribute('aria-pressed',i===q));
 }
 // 画像つきで送る：スマホの共有画面に、画像と文を渡す
 $('pic').onclick=async()=>{const {f,tx}=pic;try{
-  const r=await fetch(`s/${f}.png`);if(!r.ok)throw 0;
+  const r=await fetch(`s/${f}.png?v=1.1`);if(!r.ok)throw 0;
   await navigator.share({files:[new File([await r.blob()],`TQ_${f}.png`,{type:'image/png'})],text:tx})}
-  catch(e){if(e?.name!=='AbortError')$('picm').textContent='共有画面を開けませんでした。もう一度押してみてください。'}};
+  catch(e){if(e?.name!=='AbortError'&&pic?.f===f&&!$('share').hidden){$('save').hidden=false;$('picm').textContent='共有画面を開けませんでした。「画像を保存」からも受け取れます。'}}};
 // 終えたら一行にたたむ。「開く」で元の表示に戻せる
 function fold(i,k,fin,label,text,parts){
   const shut=fin&&!peek.has(k),f=$(i+'fin');f.hidden=!shut;f.dataset.k=k;
@@ -272,35 +356,91 @@ const bad=(y,m,d)=>!y||!m||!d?'年・月・日をすべて選んでください�
 const top0=()=>scrollTo({top:0});
 $('f').onsubmit=e=>{e.preventDefault();const [y,m,d]=['y','m','d'].map(i=>+$(i).value),er=bad(y,m,d);
   if(er){$('err').textContent=er;return}
-  $('err').textContent='';birth=[y,m,d];save('tq-birth',birth);view=who=null;off=0;base=today();draw();top0()};
+  $('err').textContent='';birth=[y,m,d];persist();resetView();clearBackup();draw();top0()};
 $('re').onclick=()=>{if(who||view!==null&&view!==mine()){view=who=null;draw();return}
-  ['y','m','d'].forEach((i,x)=>$(i).value=birth[x]);birth=null;view=null;draw();top0();$('y').focus()};
+  ['y','m','d'].forEach((i,x)=>$(i).value=birth[x]);entering=true;view=null;clearBackup();draw();top0();$('y').focus()};
+$('cancel').onclick=()=>{resetView();clearBackup();draw();top0()};
 // 友人の保存
-const nid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const nid=store.id;
 const PF=['py','pm','pd'],pclear=()=>{edit=null;['pn',...PF].forEach(i=>$(i).value='');$('perr').textContent='';$('pcancel').hidden=true;$('pf').querySelector('.go').textContent='保存する'};
-const NG='このブラウザでは保存できませんでした。プライベートモードを解除すると保存できることがあります。';
 $('pf').onsubmit=e=>{e.preventDefault();const name=$('pn').value.trim(),b=PF.map(i=>+$(i).value),er=name?bad(...b):'名前を入れてください。';
   if(er){$('perr').textContent=er;return}
   if(edit)people=people.map(p=>p.id===edit?{...p,name,b}:p);else people=[...people,{id:nid(),name,b}];
-  const ok=save('tq-people',people);pclear();$('pmsg').textContent=ok?`${name}を保存しました。`:NG;draw()};
+  const ok=persist();pclear();$('pmsg').textContent=ok?`${name}を保存しました。`:'保存できませんでした。';draw()};
 $('pcancel').onclick=pclear;
 $('plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {id,ed,rm}=b.dataset;
   if(id){who=id;view=null;off=0;draw();top0()}
   if(ed){const p=people.find(p=>p.id===ed);edit=ed;$('pn').value=p.name;PF.forEach((i,x)=>$(i).value=p.b[x]);$('pcancel').hidden=false;$('pf').querySelector('.go').textContent='直して保存';$('pn').focus()}
-  if(rm){const old=people,p=people.find(p=>p.id===rm);people=people.filter(p=>p.id!==rm);if(who===rm)who=null;if(edit===rm)pclear();save('tq-people',people);draw();
-    $('pmsg').textContent=`${p.name}を消しました。`;const u=document.createElement('button');u.textContent='元に戻す';u.onclick=()=>{people=[...people,p].sort((a,b)=>old.indexOf(a)-old.indexOf(b));save('tq-people',people);$('pmsg').textContent='';draw()};$('pmsg').append(u)}};
+  if(rm){const old=people,p=people.find(p=>p.id===rm);people=people.filter(p=>p.id!==rm);if(who===rm)who=null;if(edit===rm)pclear();persist();draw();
+    $('pmsg').textContent=`${p.name}を消しました。`;const u=document.createElement('button');u.textContent='元に戻す';u.onclick=()=>{people=[...people,p].sort((a,b)=>old.indexOf(a)-old.indexOf(b));persist();$('pmsg').textContent='';draw()};$('pmsg').append(u)}};
 $('go2').onclick=()=>$('pals').scrollIntoView();
-// バックアップ
-$('bout').onclick=async()=>{$('bk').value=JSON.stringify({tq:1,birth,people,done});try{await navigator.clipboard.writeText($('bk').value);$('bmsg').textContent='コピーしました。'}catch{$('bk').select();$('bmsg').textContent='上の文字を選んでコピーしてください。'}};
-$('bin').onclick=()=>{let o;try{o=JSON.parse($('bk').value)}catch{}
-  const okb=b=>Array.isArray(b)&&b.length===3&&b.every(Number.isInteger)&&!bad(...b);
-  if(o?.tq!==1||!Array.isArray(o.people)){$('bmsg').textContent='読み込めませんでした。書き出した文字を、最初から最後まで貼り付けてください。';return}
-  const same=(a,b)=>a.name===b.name&&a.b.join()===b.b.join();let n=0;
-  for(const p of o.people)if(typeof p?.name==='string'&&okb(p.b)&&!people.some(x=>same(x,p))){people.push({id:nid(),name:p.name.slice(0,20),b:p.b});n++}
-  if(o.done&&typeof o.done==='object')for(const k in o.done)done[k]=1;
-  const ok=save('tq-people',people)&&save('tq-done',done);$('bmsg').textContent=ok?`${n}人を追加し、記録を合わせました。`:NG;draw()};
+// ファイルの内容を確認するまでは本人も友人も変更しない。
+let incoming=null;
+function clearChoice(){incoming=null;$('choice').hidden=true;$('summary').textContent='';$('bmsg').textContent=''}
+function clearBackup(){clearChoice();$('bk').value='';$('backup').open=false}
+$('bk').oninput=clearChoice;
+$('stopImport').onclick=()=>{clearChoice();$('bk').focus()};
+$('bout').onclick=async()=>{
+  clearChoice();
+  $('bk').value=JSON.stringify(data);
+  try{
+    await navigator.clipboard.writeText($('bk').value);
+    $('bmsg').textContent='コピーしました。自分だけが見られる場所に保存してください。';
+  }catch{
+    $('bk').select();
+    $('bmsg').textContent='上の文字を選んでコピーしてください。';
+  }
+};
+$('bin').onclick=()=>{
+  clearChoice();
+  try{
+    const raw=JSON.parse($('bk').value);
+    incoming=store.parse(raw);
+    const b=incoming.birth;
+    const count=Object.values(incoming.records).reduce((n,v)=>n+Object.keys(v).length,0);
+    const switchUser=b&&birth&&store.profile(b)!==store.profile(birth);
+    const legacy=raw.tq===1&&count?' 旧版の同じ一字の記録は、この生年月日に引き継ぎます。':'';
+    $('summary').textContent=`本人${b?'は'+b.join('/')+'生まれ':'の登録なし'}。友人${incoming.people.length}人、記録${count}件。`+
+      (switchUser?'「本人の情報も復元」を選ぶと、表示する生年月日が切り替わります。':'')+
+      'この端末の記録は残り、同じ生年月日の記録だけがまとまります。'+legacy;
+    $('choice').hidden=false;
+    $('allData').hidden=!b&&!count&&!Object.keys(incoming.pending).length;
+    $('onlyPeople').disabled=!incoming.people.length;
+    if($('allData').hidden&&$('onlyPeople').disabled)throw Error();
+  }catch{
+    clearChoice();
+    $('bmsg').textContent='復元できるデータがありません。書き出した文字を最初から最後まで貼り付けてください。';
+  }
+};
+function restore(full){
+  if(!incoming)return;
+  const next=store.merge(data,incoming,full),added=next.people.length-people.length;
+  data=next;({birth,people}=data);
+  const ok=persist();
+  pclear();$('pmsg').textContent='';
+  if(full){resetView();$('err').textContent=''}
+  clearChoice();$('bk').value='';
+  draw();
+  $('backup').open=true;
+  $('bmsg').textContent=(ok?'':'この画面でのみ、')+
+    (full?'本人の情報と記録を復元しました。':'')+`友人を${added}人追加しました。`;
+  if(full&&birth)top0();
+}
+$('allData').onclick=()=>restore(true);
+$('onlyPeople').onclick=()=>restore(false);
+$('attach').onclick=()=>{
+  if(!birth||entering||who||(view!==null&&view!==mine()))return;
+  store.attach(data,birth);const ok=persist();draw();
+  $('bmsg').textContent=ok?'旧版の記録を引き継ぎました。':'この画面だけに引き継ぎました。';
+};
 $('prev').onclick=()=>{off--;draw()};$('next').onclick=()=>{off++;draw()};$('now').onclick=()=>{off=0;draw()};
-const flip=k=>{done[k]?delete done[k]:done[k]=1;peek.delete(k);save('tq-done',done);draw()};
+const flip=k=>{
+  if(entering||who||off>0||(view??mine())!==mine())return;
+  const done=data.records[store.profile(birth)]??={};
+  if(done[k])delete done[k];else done[k]=1;
+  if(!Object.keys(done).length)delete data.records[store.profile(birth)];
+  peek.delete(k);persist();draw();
+};
 for(const [i,btn] of [['d','done'],['s','sdone']]){
   const f=$(i+'fin'),to=()=>(f.hidden?$(btn):f.children[2]).focus({preventScroll:true});
   $(btn).onclick=()=>{flip(f.dataset.k);to()};
@@ -311,8 +451,8 @@ $('wall').onclick=e=>{const b=e.target.closest('button');if(b){view=+b.dataset.i
 // 開いたまま日付が変わったら、今日に合わせ直す
 const tick=()=>{const t=today();if(t!==base){off=off===0?0:off+base-t;base=t;draw()}};
 document.addEventListener('visibilitychange',tick);setInterval(tick,60000);
-const hot=window.claude?.hot,go=s=>{if(s?.sel){birth=s.birth;view=s.view;off=s.off;who=s.who??null;edit=s.edit??null;s.pf?.forEach((v,x)=>$(['pn',...PF][x]).value=v);if(edit){$('pcancel').hidden=false;$('pf').querySelector('.go').textContent='直して保存'}['y','m','d'].forEach((i,x)=>$(i).value=s.sel[x])}draw()};
-hot?.snapshot?.(()=>({birth,view,off,who,edit,pf:['pn',...PF].map(i=>$(i).value),sel:['y','m','d'].map(i=>$(i).value)}));
+const hot=window.claude?.hot,go=s=>{if(s?.sel){birth=s.birth??data.birth;entering=s.entering??!s.birth;view=s.view;off=s.off;who=s.who??null;edit=s.edit??null;s.pf?.forEach((v,x)=>$(['pn',...PF][x]).value=v);if(edit){$('pcancel').hidden=false;$('pf').querySelector('.go').textContent='直して保存'}['y','m','d'].forEach((i,x)=>$(i).value=s.sel[x])}draw()};
+hot?.snapshot?.(()=>({birth,entering,view,off,who,edit,pf:['pn',...PF].map(i=>$(i).value),sel:['y','m','d'].map(i=>$(i).value)}));
 hot?.ready?hot.ready(go):go(hot?.data);
 }</script>
 </body></html>
