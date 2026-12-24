@@ -305,7 +305,7 @@ for(const [i,btn] of [['d','done'],['s','sdone']]){
   const f=$(i+'fin'),to=()=>(f.hidden?$(btn):f.children[2]).focus({preventScroll:true});
   $(btn).onclick=()=>{flip(f.dataset.k);to()};
   $(i+'fold').onclick=()=>{peek.delete(f.dataset.k);draw();to()};
-  f.onclick=e=>{const x=e.target.dataset.x;if(x==='open'){peek.add(f.dataset.k);draw();$(btn).focus({preventScroll:true})}}
+  f.onclick=e=>{const x=e.target.dataset.x;if(x==='open'){peek.add(f.dataset.k);draw();$(btn).focus({preventScroll:true})}}}
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){off=+b.dataset.n;draw();$('date').scrollIntoView({block:'start'})}};
 $('wall').onclick=e=>{const b=e.target.closest('button');if(b){view=+b.dataset.i;draw();top0()}};
 // 開いたまま日付が変わったら、今日に合わせ直す
