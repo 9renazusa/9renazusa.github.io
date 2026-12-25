@@ -162,3 +162,22 @@ console.log('OK 相棒6組・台詞12本、相談24場面、答え48本、60干�
   assert(targets.every(id=>ids.includes(id)));
   console.log('OK 基本鑑定12人×10項目、問い12本、5画面');
 }
+
+{
+  const variants=vm.runInNewContext(read('profiles.js')+'\nTQ_VARIANTS');
+  assert.deepEqual(Object.keys(variants).sort(),Array.from(Q,r=>r[0]).sort());
+  const seen=new Set(),titles=new Set(),texts=new Set();
+  for(const [j] of Q){
+    assert.deepEqual(Object.keys(variants[j]).sort(),Object.keys(jikkuri[j]).sort());
+    for(const [title,scene] of Object.values(variants[j])){
+      assert(title.length>=8&&scene.length>=50,j+title);
+      titles.add(title);texts.add(scene);
+    }
+  }
+  for(let d=0;d<60;d++){
+    const j=Q[shi(d)][0],u=unn(d);
+    assert(variants[j][u]);seen.add(j+u);
+  }
+  assert.equal(seen.size,48);assert.equal(titles.size,48);assert.equal(texts.size,48);
+  console.log('OK 型別鑑定48通り、60干支、課題の対応');
+}
