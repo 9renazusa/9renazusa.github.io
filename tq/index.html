@@ -47,7 +47,7 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
  <p class="dot intro">気になる一字を押すと、どんな人か読めます</p>
  <div class="in">
   <h1>生まれた日の、あなたの一字</h1>
-  <p>あなたの持ち味と、つい裏目に出る癖。その両方を味方にするために、今日できることを一つ。TQでは、それを「淘げどころ（よなげどころ）」と呼びます。12日後に同じ気が巡ると、前に残した記録が届きます。</p>
+  <p>基本鑑定では、気質や強み、弱点、恋愛、仕事など10項目を読めます。あなたの持ち味と、つい裏目に出る癖。その両方を味方にするために、今日できることを一つ。TQでは、それを「淘げどころ（よなげどころ）」と呼びます。12日後に同じ気が巡ると、前に残した記録が届きます。</p>
   <form id="f">
    <label for="y">年<select id="y"></select></label>
    <label for="m">月<select id="m"></select></label>
@@ -138,16 +138,82 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
 .act button[aria-pressed=true]{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
 .act button:focus-visible{outline-color:var(--ink)}
 </style>
+<style>
+#tabs{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line)}
+#tabs .in{display:grid;grid-template-columns:repeat(5,1fr);padding-inline:8px}
+#tabs button{border:0;border-radius:0;min-height:52px;padding:0 2px;font-weight:700;font-size:clamp(14px,3.8vw,17px);color:var(--sub)}
+#tabs [aria-pressed=true]{box-shadow:inset 0 -4px var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+#tabs button:disabled{opacity:.45;cursor:default}#people{padding-top:18px}
+#tabs button:hover{color:var(--ink)}
+html{scroll-padding-top:64px}
+#me:not([data-page=profile]) .who{grid-template-columns:min(24%,132px) 1fr;gap:14px;padding:0 0 16px;grid-template-rows:auto}
+#me:not([data-page=profile]) .who img{width:100%;grid-row:1;margin:0}
+#me:not([data-page=profile]) .growth{display:none}
+#me:not([data-page=profile]) .big{font-size:38px;display:inline-block;margin-right:10px;vertical-align:middle}
+#me:not([data-page=profile]) h1{font-size:clamp(16px,4vw,24px);display:inline;vertical-align:middle}
+.panel{padding-block:26px 48px;max-width:900px;line-height:1.85}
+.panel h2{font-size:clamp(24px,5vw,34px);line-height:1.4;text-wrap:balance}
+.panel h3,.panel summary{font-size:18px;font-weight:700;color:var(--acc)}
+.panel h3{margin:22px 0 4px}
+.panel .hint{margin:8px 0 16px}
+.panel .go{background:var(--c);margin-top:18px}
+#reading .key{font-weight:700;font-size:clamp(19px,4vw,24px);line-height:1.65}
+.traits,.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.traits>div,.duo>div{min-width:0;background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:6px;padding:16px 20px;margin-top:20px}
+.traits h3,.duo h3{margin:0 0 4px}
+#reading details{border-top:1px solid var(--line);padding:6px 0}
+#reading details:first-of-type{margin-top:24px}
+#reading summary{color:var(--ink);cursor:pointer}
+#reading details p{padding:0 0 14px}
+#reading .question{background:var(--c);color:white;padding:18px 20px;border-radius:6px;margin:24px 0}
+.question strong{display:block;font-size:clamp(20px,4vw,26px);line-height:1.5}
+.duo img{width:min(100%,170px);margin:auto}
+.duo h3{text-align:center}
+.duo div{background:color-mix(in srgb,var(--tone) 11%,var(--bg))}
+#pairVisit{margin-top:18px}
+@media(max-width:540px){.traits{display:block}.duo{gap:8px}.duo>div{padding:10px;font-size:15px}.duo h3{font-size:16px}}
+</style>
 <main id="me" hidden>
  <section class="hero"><div class="in">
-  <div class="bar"><b class="dot">TQ</b><button id="go2">みんな</button><button id="re">生年月日を変える</button></div>
+  <div class="bar"><b class="dot">TQ</b><button id="re">生年月日を変える</button></div>
   <div class="who"><img id="fig" alt=""><div>
    <p id="lead"></p><div class="big dot" id="ji"></div><h1 id="nick"></h1><p id="type"></p></div>
    <div class="growth"><span class="dot">育つと</span><strong id="grow"></strong></div>
   </div>
  </div></section>
+ <nav id="tabs" aria-label="TQメニュー"><div class="in">
+  <button id="navToday" aria-controls="today">今日</button>
+  <button id="navProfile" aria-controls="profile">自分</button>
+  <button id="navPair" aria-controls="pair">相棒</button>
+  <button id="navRecords" aria-controls="records">記録</button>
+  <button id="navPeople" aria-controls="people">みんな</button>
+ </div></nav>
+ <section id="profile" class="in panel" hidden>
+  <h2 id="readingTitle"></h2>
+  <p class="hint">同じ一字の人に共通する、TQ独自の読み解きです。自分の経験と照らし合わせてみてください。</p>
+  <div id="reading"></div>
+  <button id="practice" class="go">今日の淘げどころへ →</button>
+ </section>
+ <section id="pair" class="in panel" hidden>
+  <h2 id="duoTitle"></h2>
+  <p>十二支で向かい合う二人。迷ったとき、相棒ならどうするか考えてみましょう。</p>
+  <div class="duo" id="duo"></div>
+  <div class="row"><button id="pairTalk" class="go" aria-haspopup="dialog">二人に相談する</button><button id="pairVisit"></button></div>
+ </section>
+ <section id="records" class="in panel" hidden>
+  <h2>自分の記録</h2>
+  <button id="toMemo" class="go">今日の一言メモを開く</button>
+  <details id="journal" hidden>
+   <summary>これまでの記録<span id="totals"></span></summary>
+   <p class="hint" id="historyHint"></p>
+   <button id="pastShortcut"></button>
+   <ol id="historyRows"></ol>
+   <button id="moreHistory" hidden>さらに見る</button>
+  </details>
+ </section>
+ <div id="today">
  <section class="in day">
-  <div class="nav"><p id="date" aria-live="polite"></p><button id="prev" aria-label="前の日">←</button><button id="now">今日</button><button id="next" aria-label="次の日">→</button></div>
+  <div class="nav"><p id="date" aria-live="polite"></p><button id="prev" aria-label="前の日">←</button><button id="now" aria-label="今日に戻る">今日</button><button id="next" aria-label="次の日">→</button></div>
   <aside id="again" aria-labelledby="againTitle" hidden>
    <div class="pastHead"><i class="dot" id="pastLetter"></i><div><h3 id="againTitle">12日前の自分から</h3><p id="pastDate"></p></div></div>
    <p id="pastNote" dir="auto"></p>
@@ -177,13 +243,6 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
   <a id="share" target="_blank" rel="noopener">結果をシェア（X用）</a>
   <button id="pic">画像つきで送る</button><a id="save" target="_blank" rel="noopener">画像を保存</a>
   <p class="hint" id="picm" role="status"></p>
-  <details id="journal" hidden>
-   <summary>これまでの記録<span id="totals"></span></summary>
-   <p class="hint" id="historyHint"></p>
-   <button id="pastShortcut"></button>
-   <ol id="historyRows"></ol>
-   <button id="moreHistory" hidden>さらに見る</button>
-  </details>
   <div id="partnerBar" hidden>
    <button id="visitPartner"><img id="partnerIcon" alt="" width="52" height="52"><span><b class="dot" id="partnerLabel"></b><span id="partnerLink"></span></span></button>
    <button id="askPair" aria-haspopup="dialog"></button>
@@ -308,6 +367,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
   <details id="rest"><summary></summary><div id="three"></div></details>
   <details><summary>型の決まり方</summary><p id="how"></p></details></section>
  <section class="in more"><h2 id="lh"></h2><p id="range" class="hint"></p><ol id="list"></ol></section>
+ </div>
+ <div id="people" hidden>
  <section class="in more pals" id="pals"><h2>みんなの一字</h2>
   <p class="hint">友人や知人を保存しておくと、その人の一字と今日の淘げどころをすぐに見られます。</p>
   <ul id="plist"></ul>
@@ -332,14 +393,16 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
    <p class="hint" id="pendingInfo" hidden></p><button id="attach" hidden></button>
   </details></section>
  <section><div class="in more" style="padding-bottom:0"><h2>ほかの一字で読む</h2></div><div class="wall" id="wall"></div></section>
+ </div>
 </main>
 <footer class="in notes">
- <p>TQ v1.3　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
+ <p>TQ v1.4　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
  <p>生年月日、友人のデータ、達成記録、一言メモはこのブラウザの中だけに保存します。記録は生年月日別です。同じ生年月日を入れると、以前の記録を表示します。ブラウザのデータを消したり、長いあいだ開かなかったりすると、消えることがあります。</p>
 </footer>
 
 <script src="nichiun.js" onerror="document.getElementById('loading').hidden=false"></script>
 <script src="jikkuri.js" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="profiles.js?v=1.4" onerror="document.getElementById('loading').hidden=false"></script>
 <script src="partner.js?v=1.3"></script>
 <script src="revisit.js?v=1.2"></script>
 <script src="records.js?v=1.2" onerror="document.getElementById('loading').hidden=false"></script>
@@ -387,7 +450,7 @@ const persist=()=>{
 if(store.needsMigration())persist();
 const resetView=()=>{peek.clear();who=view=null;off=0;base=today();entering=!birth;};
 const partners=typeof tqPartners==='function'?tqPartners({$,Q,T,shi,md,jump:n=>{
-  off=n-base;draw();
+  page="today";off=n-base;draw();
   const target=$('date');target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
 }}):null;
 const currentRecords=()=>data.records[store.profile(birth)]??{};
@@ -492,7 +555,7 @@ function drawHistory(){
 $('moreHistory').onclick=()=>{if(canJournal()){rowLimit+=12;drawHistory()}};
 function revisitDay(n,isPeriod){
   if(!canJournal()||!Number.isInteger(n)||n>base)return;
-  off=n-base;
+  page='today';off=n-base;
   if(!isPeriod)peek.add(key(n,mine()));
   else peek.add(store.period(n,mine(),unn(no(...birth))));
   draw();
@@ -569,6 +632,7 @@ function draw(){
     $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(tx)+'&url='+encodeURIComponent(link);
     $('save').href=(here?'':SITE)+`s/${f}.png?v=1.1`;$('save').download=`TQ_${j}.png`;pic={f,tx:tx+SITE};
   }
+  drawPages(q,own&&!P,partner);
   drawPals();
   document.querySelectorAll('#wall button').forEach((b,i)=>b.setAttribute('aria-pressed',i===q));
 }
@@ -591,7 +655,7 @@ const bad=(y,m,d)=>!y||!m||!d?'年・月・日をすべて選んでください�
 const top0=()=>scrollTo({top:0});
 $('f').onsubmit=e=>{e.preventDefault();const [y,m,d]=['y','m','d'].map(i=>+$(i).value),er=bad(y,m,d);
   if(er){$('err').textContent=er;return}
-  $('err').textContent='';birth=[y,m,d];persist();resetView();clearBackup();draw();top0()};
+  $('err').textContent='';birth=[y,m,d];page='profile';persist();resetView();clearBackup();draw();top0()};
 $('re').onclick=()=>{if(who||view!==null&&view!==mine()){view=who=null;draw();return}
   ['y','m','d'].forEach((i,x)=>$(i).value=birth[x]);entering=true;view=null;clearBackup();draw();top0();$('y').focus()};
 $('cancel').onclick=()=>{resetView();clearBackup();draw();top0()};
@@ -604,11 +668,56 @@ $('pf').onsubmit=e=>{e.preventDefault();const name=$('pn').value.trim(),b=PF.map
   const ok=persist();pclear();$('pmsg').textContent=ok?`${name}を保存しました。`:'保存できませんでした。';draw()};
 $('pcancel').onclick=pclear;
 $('plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {id,ed,rm}=b.dataset;
-  if(id){clearBackup();who=id;view=null;off=0;draw();top0()}
+  if(id){clearBackup();who=id;view=null;openPage('profile')}
   if(ed){const p=people.find(p=>p.id===ed);edit=ed;$('pn').value=p.name;PF.forEach((i,x)=>$(i).value=p.b[x]);$('pcancel').hidden=false;$('pf').querySelector('.go').textContent='直して保存';$('pn').focus()}
   if(rm){const old=people,p=people.find(p=>p.id===rm);people=people.filter(p=>p.id!==rm);if(who===rm)who=null;if(edit===rm)pclear();persist();draw();
     $('pmsg').textContent=`${p.name}を消しました。`;const u=document.createElement('button');u.textContent='元に戻す';u.onclick=()=>{people=[...people,p].sort((a,b)=>old.indexOf(a)-old.indexOf(b));persist();$('pmsg').textContent='';draw()};$('pmsg').append(u)}};
-$('go2').onclick=()=>$('pals').scrollIntoView();
+// 初回の鑑定を終えた人は、次の起動時に今日の実践へ。
+let page='today',lastLetter=null;
+const pages={today:'navToday',profile:'navProfile',pair:'navPair',records:'navRecords',people:'navPeople'};
+function openPage(next){
+  if(next==='records'&&(who||view!==null&&view!==mine()))return;
+  page=next;off=0;draw();top0();
+}
+for(const [name,id] of Object.entries(pages))$(id).onclick=()=>openPage(name);
+$('practice').onclick=()=>openPage('today');
+$('pairTalk').onclick=()=>$('askPair').onclick();
+$('pairVisit').onclick=()=>$('visitPartner').onclick();
+$('toMemo').onclick=()=>{
+  openPage('today');$('memoBox').open=true;$('memo').focus({preventScroll:true});
+  $('memoBox').scrollIntoView({block:'start'});
+};
+function drawPages(q,self,partner){
+  const j=Q[q][0];
+  $('me').dataset.page=page;
+  $('navProfile').textContent=self?'自分':'鑑定';
+  $('navRecords').disabled=!self;
+  $('navPair').disabled=!partners;
+  for(const [name,id] of Object.entries(pages)){
+    $(name).hidden=name!==page;
+    $(id).setAttribute('aria-pressed',name===page);
+  }
+  if(page==='records')$('journal').open=true;
+  if(page==='profile'&&lastLetter!==j){
+    $('readingTitle').textContent=`「${j}」の基本鑑定`;
+    if(typeof TQ_READINGS==='undefined')return;
+    const a=TQ_READINGS[j];
+    const part=i=>`<div><h3>${TQ_FIELDS[i]}</h3><p class="${i===0?'key':''}">${a[i]}</p></div>`;
+    $('reading').innerHTML=part(0)+part(1)+`<div class="traits">${part(2)}${part(3)}</div>`+part(4)
+      +[5,6,7,8].map(i=>`<details><summary>${TQ_FIELDS[i]}</summary><p>${a[i]}</p></details>`).join('')
+      +`<div class="question"><span class="dot">${j}の淘げどころ</span><strong>${a[10]}</strong></div>`+part(9);
+    lastLetter=j;
+  }
+  if(page==='pair'&&partners){
+    const guest=Q[partner][0],visit=base+(partner-shi(base)+12)%12;
+    $('duoTitle').textContent=`「${j}」と相棒「${guest}」`;
+    $('duo').innerHTML=[q,partner].map(i=>{
+      const [letter,,file,nick,,color]=Q[i];
+      return `<div style="--tone:${color}"><img src="256/${file}.png" alt=""><h3>${letter}・${nick}</h3><p>「${TQ_INTRO[letter].replace(/。$/,'')}」</p></div>`;
+    }).join('');
+    $('pairVisit').textContent=md(visit)+' 相棒の日を開く';
+  }
+}
 // ファイルの内容を確認するまでは本人も友人も変更しない。
 let incoming=null;
 function clearChoice(){incoming=null;$('choice').hidden=true;$('summary').textContent='';$('bmsg').textContent=''}
@@ -654,7 +763,7 @@ function restore(full){
   data=next;({birth,people}=data);
   const ok=persist();
   pclear();$('pmsg').textContent='';
-  if(full){hideJournal();resetView();$('err').textContent=''}
+  if(full){page='people';hideJournal();resetView();$('err').textContent=''}
   clearChoice();$('bk').value='';
   draw();
   $('backup').open=true;
@@ -683,7 +792,7 @@ for(const [i,btn] of [['d','done'],['s','sdone']]){
   $(i+'fold').onclick=()=>{peek.delete(f.dataset.k);draw();to()};
   f.onclick=e=>{const x=e.target.dataset.x;if(x==='open'){peek.add(f.dataset.k);draw();$(btn).focus({preventScroll:true})}}}
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){off=+b.dataset.n;draw();$('date').scrollIntoView({block:'start'})}};
-$('wall').onclick=e=>{const b=e.target.closest('button');if(b){view=+b.dataset.i;draw();top0()}};
+$('wall').onclick=e=>{const b=e.target.closest('button');if(b){view=+b.dataset.i;openPage('profile')}};
 // 開いたまま日付が変わったら、今日に合わせ直す
 const tick=()=>{const t=today();if(t!==base){off=off===0?0:off+base-t;base=t;draw()}};
 document.addEventListener('visibilitychange',tick);setInterval(tick,60000);

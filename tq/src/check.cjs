@@ -144,3 +144,21 @@ for(let bn=0;bn<60;bn++){
   }
 }
 console.log('OK 相棒6組・台詞12本、相談24場面、答え48本、60干支と7日目の対応');
+
+{
+  const {fields,readings}=vm.runInNewContext(read('profiles.js')+'\n({fields:TQ_FIELDS,readings:TQ_READINGS})');
+  assert.equal(new Set(fields).size,10);
+  assert.equal(Object.keys(readings).length,12);
+  for(const [letter] of Q){
+    const lines=readings[letter];
+    assert.equal(lines.length,11);
+    assert(lines.every(line=>typeof line==='string'&&line.trim().length>8));
+  }
+  assert.equal(new Set(Object.values(readings).flat()).size,132);
+  const ids=Array.from(html.matchAll(/ id="([^"]+)"/g),m=>m[1]);
+  assert.equal(ids.length,new Set(ids).size);
+  const targets=Array.from(html.matchAll(/ aria-controls="([^"]+)"/g),m=>m[1]);
+  assert.deepEqual(targets,['today','profile','pair','records','people']);
+  assert(targets.every(id=>ids.includes(id)));
+  console.log('OK 基本鑑定12人×10項目、問い12本、5画面');
+}
