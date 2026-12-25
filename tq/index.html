@@ -501,6 +501,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
  <p>生年月日、友人のデータ、達成記録、一言メモはこのブラウザの中だけに保存します。記録は生年月日別です。同じ生年月日を入れると、以前の記録を表示します。ブラウザのデータを消したり、長いあいだ開かなかったりすると、消えることがあります。</p>
 </footer>
 
+<script src="fixes.js"></script>
+<script src="textmap.js"></script>
 <script src="nichiun.js" onerror="document.getElementById('loading').hidden=false"></script>
 <script src="jikkuri.js" onerror="document.getElementById('loading').hidden=false"></script>
 <script src="guide.js?v=1.7" onerror="document.getElementById('loading').hidden=false"></script>
@@ -526,6 +528,7 @@ const Q=[
 ['実','亥','12-i','無愛想な一本気','人の声を聞いてから、まっすぐ走る人','#6e5a12']];
 // 十二運の呼び名（仮）と、日干ごとの「長生」の支
 const T={胎:'ひらめき型',養:'はぐくみ型',長生:'すくすく型',沐浴:'きまま型',冠帯:'晴れ姿型',建禄:'地に足型',帝旺:'てっぺん型',衰:'いぶし銀型',病:'感じとり型',死:'突き詰め型',墓:'集め型',絶:'ひらり型'};
+if(typeof tqApplyFixes==='function')tqApplyFixes({Q,T,doc:document});  // 文章の修正（fixes.js）を上書き
 const UN=['長生','沐浴','冠帯','建禄','帝旺','衰','病','死','墓','絶','胎','養'],KAN='甲乙丙丁戊己庚辛壬癸',ST=[11,6,2,9,2,9,5,0,8,3];
 const $=i=>document.getElementById(i),W='日月火水木金土';
 // 日の十二支。2000年1月1日は戊午（午＝6番目）

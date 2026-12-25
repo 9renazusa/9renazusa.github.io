@@ -220,3 +220,15 @@ console.log('OK 相棒6組・台詞12本、相談24場面、答え48本、60干�
  }
  console.log('OK 取扱説明書120項目、裏の顔72場面、あるある120問、集計1024通り');
 }
+
+// 文章の修正（fixes.js）。住所が実在し、元の文と一致するかを点検する。
+{
+ const files=['fixes','textmap','nichiun','jikkuri','guide','compat','profiles','partner','revisit'].map(f=>read(f+'.js')).join('\n');
+ const names=html.match(/const Q=\[[\s\S]*?\]\];/)[0]+html.match(/const T=\{.*?\};/)[0];
+ const {slots,fixes}=vm.runInNewContext(files+'\n'+names+'\n({slots:tqSlots({Q,T}).map(s=>[s.id,s.get()]),fixes:tqValid(TQ_FIXES)})');
+ const texts=new Map(slots);
+ if(texts.size!==slots.length)throw Error('文章の住所が重複');
+ const stale=fixes.filter(f=>f.id.startsWith('ui/')?!html.includes(f.from):texts.get(f.id)!==f.from);
+ for(const f of stale)console.log('注意 使われていない修正:',f.id);
+ console.log(`OK 文章の修正 ${fixes.length}件（未使用${stale.length}件）、文章${slots.length}か所`);
+}

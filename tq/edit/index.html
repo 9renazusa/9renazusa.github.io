@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>TQ 推敲ページ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141216);--ink:light-dark(#1b181d,#f2eef3);--sub:light-dark(#625c66,#b3abb8);--line:light-dark(#ddd8e0,#38333c);--c:light-dark(#1f6b4a,#7fcfa9);--soft:light-dark(#edf4f0,#1d2822);--mark:light-dark(#fff3c4,#4a3f10)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Noto Sans JP",sans-serif;padding-bottom:88px;overflow-wrap:anywhere}
+main,header>div,#bar>div{max-width:860px;margin:auto;padding-inline:16px}
+h1{font-size:24px;margin:18px 0 4px}h2{font-size:20px;margin:0 0 8px}p{margin:0}
+.sub{color:var(--sub);font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 14px}
+button{cursor:pointer}input,select,textarea{font-size:16px}
+button.main{background:light-dark(#1f6b4a,#2b7d59);color:#fff;border:0;font-weight:700}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+#tabs{display:flex;gap:6px;margin:14px 0 10px;flex-wrap:wrap}
+#tabs [aria-pressed=true]{background:light-dark(#1f6b4a,#2b7d59);color:#fff;border-color:transparent;font-weight:700}
+#find{display:flex;gap:8px;flex-wrap:wrap}#q{flex:1 1 220px}#find select{flex:0 1 auto}
+#count{margin:12px 0 4px}
+article{border-top:1px solid var(--line);padding:14px 0 16px;display:grid;gap:8px}
+article>p{white-space:pre-wrap}
+.where{font-size:14px;color:var(--sub);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tag{background:var(--soft);color:var(--c);font-weight:700;padding:1px 8px;border-radius:3px}
+.new{background:var(--soft);padding:10px 12px;border-radius:4px}.old{color:var(--sub)}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+.why{font-size:14px;color:var(--sub)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+textarea{width:100%;min-height:92px;line-height:1.7}
+.err{color:light-dark(#b3261e,#ff9d94);font-size:14px}
+#bar{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px}
+#bar>div{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#bar b{margin-right:auto}
+dialog{border:0;border-radius:8px;width:min(620px,94vw);max-height:92dvh;padding:20px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#140e20ad}dialog ol{padding-left:1.4em;margin:10px 0}dialog li{margin-bottom:14px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:4px;color:inherit;text-decoration:none}
+#raw{min-height:120px;font-size:13px}
+</style></head><body>
+<header><div><h1>TQ 推敲ページ</h1><p class="sub">アプリに出る文章を探して、その場で書き直せます。書き直しは下書きとしてこのブラウザに残り、「GitHubに反映する」までは、ほかの人には見えません。</p></div></header>
+<main>
+ <div id="tabs"><button data-t="prop">直しの提案 <span id="nProp"></span></button><button data-t="all">全部の文章</button><button data-t="done">直したもの <span id="nDone"></span></button></div>
+ <div id="find"><input id="q" type="search" placeholder="気になった文の一部を入れる" aria-label="文章を探す"><select id="g" aria-label="種類"></select><select id="k" aria-label="一字"></select></div>
+ <p id="count" class="sub" role="status">読み込んでいます…</p>
+ <div id="list"></div>
+ <button id="more" hidden>さらに表示</button>
+</main>
+<div id="bar"><div><b id="draftN"></b><a class="btn" href="../">アプリで見る</a><button class="main" id="pub">GitHubに反映する</button></div></div>
+<dialog id="dlg" aria-labelledby="dh">
+ <h2 id="dh">GitHubに反映する</h2>
+ <p id="dsum"></p>
+ <ol>
+  <li>修正ファイルの中身をコピーします。<br><button class="main" id="copy">中身をコピー</button> <span id="cmsg" role="status"></span></li>
+  <li>GitHubの編集画面を開きます。9renazusaでログインしておいてください。<br><a class="btn" target="_blank" rel="noopener" href="https://github.com/9renazusa/9renazusa.github.io/edit/main/tq/fixes.js">編集画面を開く</a></li>
+  <li>今ある文字を全部選んで消し、コピーした中身を貼り付けます。</li>
+  <li>「Commit changes」を押します。公開までに数分、表示が切り替わるまでに10分ほどかかることがあります。</li>
+ </ol>
+ <p class="sub">反映が確認できると、下書きは自動で片づきます。途中でやめても、下書きは消えません。</p>
+ <details><summary>コピーできないとき・Claudeに頼むとき</summary><p class="sub">下の文字を全部コピーして使ってください。チャットに貼って「反映して」と頼むこともできます。</p><textarea id="raw" readonly aria-label="修正ファイルの中身"></textarea></details>
+ <button id="close">閉じる</button>
+</dialog>
+<script src="proposals.js"></script>
+<script>{
+const $=i=>document.getElementById(i),DK='tq-fixes',SK='tq-fix-skip';
+const read=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let slots=[],by=new Map(),src=new Map(),drafts=[],skip=new Set(read(SK,[])),tab='prop',limit=40,open=null,openText='';
+const PR=new Map((typeof TQ_PROPOSALS==='undefined'?[]:TQ_PROPOSALS).map(p=>[p.id,p]));
+const KIND={A:'直したい',B:'読みにくい',C:'好みで'};
+const js=f=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=`../${f}.js?t=${Date.now()}`;s.onload=ok;s.onerror=()=>f==='fixes'?ok():ng(Error(f));document.head.append(s)});
+const pubs=()=>tqValid(typeof TQ_FIXES==='undefined'?[]:TQ_FIXES);
+const draft=id=>drafts.find(d=>d.id===id),now=id=>draft(id)?.to??by.get(id).get();
+function store(){try{localStorage.setItem(DK,JSON.stringify(drafts));localStorage.setItem(SK,JSON.stringify([...skip]));return true}catch{$('count').textContent='このブラウザでは下書きを保存できません。プライベートモードを解除してください。';return false}}
+function setDraft(id,to){
+  drafts=drafts.filter(d=>d.id!==id);
+  const from=by.get(id).get();if(to!==from)drafts.push({id,from,to});
+}
+// 変わったところだけに色を付ける（前後の同じ部分を除く）
+function diff(a,b){let i=0,j=0;while(i<a.length&&a[i]===b[i])i++;while(j<a.length-i&&j<b.length-i&&a[a.length-1-j]===b[b.length-1-j])j++;
+  const f=s=>esc(s.slice(0,i))+(s.length-j>i?`<mark>${esc(s.slice(i,s.length-j))}</mark>`:'')+esc(s.slice(s.length-j));return [f(a),f(b)]}
+const pending=id=>PR.has(id)&&by.has(id)&&!skip.has(id)&&!draft(id)&&by.get(id).get()===PR.get(id).from;
+const changed=id=>!!draft(id)||by.get(id).get()!==src.get(id);
+function rows(){
+  const q=$('q').value.trim().replace(/\s+/g,''),g=$('g').value,k=$('k').value;
+  let l=slots.filter(s=>(!g||s.group===g)&&(!k||s.ki.includes(k))&&(!q||(now(s.id)+s.get()).replace(/\s+/g,'').includes(q)));
+  if(tab==='prop'){l=l.filter(s=>pending(s.id)||open===s.id);l.sort((a,b)=>(PR.get(a.id)?.k??'').localeCompare(PR.get(b.id)?.k??''))}
+  if(tab==='done')l=l.filter(s=>changed(s.id)||open===s.id);
+  return l;
+}
+function card(s){
+  const id=esc(s.id),p=PR.get(s.id),t=now(s.id),d=draft(s.id),sug=pending(s.id);
+  const where=`<p class="where">${sug?`<span class="tag">${KIND[p.k]}</span>`:d?'<span class="tag">下書き</span>':changed(s.id)?'<span class="tag">反映済み</span>':''}<span>${esc([s.group,s.ki,s.label].filter((x,i,a)=>x&&a.indexOf(x)===i).join('・'))}</span></p>`;
+  if(open===s.id)return `<article data-id="${id}">${where}<textarea id="ta" aria-label="書き直す">${esc(openText)}</textarea><p class="sub" id="len"></p><p class="err" id="er" role="alert"></p><div class="row"><button class="main" data-a="save">下書きに保存</button><button data-a="cancel">やめる</button></div></article>`;
+  if(sug&&tab==='prop'){const [a,b]=diff(p.from,p.to);return `<article data-id="${id}">${where}<p class="old">${a}</p><p class="new">${b}</p><p class="why">理由：${esc(p.why)}</p><div class="row"><button class="main" data-a="take">この案にする</button><button data-a="edit">自分で書く</button><button data-a="skip">今のまま</button></div></article>`}
+  if(changed(s.id)){const [a,b]=diff(d?d.from:src.get(s.id),t);return `<article data-id="${id}">${where}<p class="old">${a}</p><p class="new">${b}</p><div class="row"><button data-a="edit">書き直す</button><button data-a="undo">${d?'下書きを取り消す':'元の文に戻す'}</button></div></article>`}
+  return `<article data-id="${id}">${where}<p>${esc(t)}</p><div class="row"><button data-a="edit">書き直す</button></div></article>`;
+}
+function draw(){
+  const l=rows();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+  $('nProp').textContent=slots.filter(s=>pending(s.id)).length;$('nDone').textContent=slots.filter(s=>changed(s.id)).length;
+  $('count').textContent=l.length?`${l.length}件`:tab==='prop'?'残っている提案はありません。':tab==='done'?'直したものは、まだありません。':'見つかりませんでした。文の一部だけにすると見つかりやすくなります。';
+  $('list').innerHTML=l.slice(0,limit).map(card).join('');$('more').hidden=l.length<=limit;
+  $('draftN').textContent=drafts.length?`下書き ${drafts.length}件`:'下書きはありません';$('pub').disabled=!drafts.length;$('pub').style.opacity=drafts.length?1:.45;
+  if(open&&$('ta'))len();
+}
+const len=()=>{$('len').textContent=`${$('ta').value.trim().length}字（元は${src.get(open).length}字）`};
+$('list').oninput=()=>{openText=$('ta').value;len()};
+$('list').onclick=e=>{
+  const a=e.target.dataset.a,id=e.target.closest('article')?.dataset.id;if(!a)return;
+  if(a==='take'){setDraft(id,PR.get(id).to)}
+  if(a==='skip')skip.add(id);
+  if(a==='undo'){if(draft(id))drafts=drafts.filter(d=>d.id!==id);else setDraft(id,src.get(id))}
+  if(a==='edit'){open=id;openText=now(id);draw();$('ta').focus();return}
+  if(a==='cancel')open=null;
+  if(a==='save'){const v=$('ta').value.replace(/\s*\n\s*/g,'').trim();
+    if(!v){$('er').textContent='空にはできません。文を入れてください。';return}
+    if(/[<>]/.test(v)){$('er').textContent='半角の < と > は使えません。全角の ＜ ＞ に変えてください。';return}
+    setDraft(id,v);open=null}
+  store();draw();
+};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;open=null;limit=40;draw()});
+for(const i of ['q','g','k'])$(i).oninput=()=>{if($('q').value&&tab==='prop')tab='all';open=null;limit=40;draw()};
+$('more').onclick=()=>{limit+=60;draw()};
+// 公開中の修正と下書きを一つにまとめる
+function bundle(){
+  const m=new Map(pubs().map(f=>[f.id,{...f}]));
+  for(const d of drafts){if(!by.has(d.id))continue;const from=src.get(d.id);if(d.to===from)m.delete(d.id);else m.set(d.id,{id:d.id,from,to:d.to})}
+  const l=[...m.values()].map(f=>({id:f.id,from:f.from,to:f.to}));
+  return '// 文章の修正だけを入れるファイル。/tq/edit/ の「GitHubに反映する」が作る内容で、丸ごと置き換える。\n// 元の文が from と同じときだけ to に差し替わる。壊れていても、アプリは元の文章で動く。\nvar TQ_FIXES=[\n'+l.map(f=>JSON.stringify(f)).join(',\n')+'\n];\n';
+}
+$('pub').onclick=()=>{$('raw').value=bundle();$('dsum').textContent=`下書き${drafts.length}件を公開します。`;$('cmsg').textContent='';$('dlg').showModal()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('raw').value);$('cmsg').textContent='コピーしました。'}catch{$('raw').closest('details').open=true;$('raw').select();$('cmsg').textContent='下の文字を選んでコピーしてください。'}};
+$('close').onclick=()=>$('dlg').close();
+(async()=>{
+  try{
+    const html=await (await fetch('../index.html?t='+Date.now())).text();
+    for(const f of ['fixes','textmap','nichiun','jikkuri','guide','compat','profiles','partner','revisit'])await js(f);
+    const Q=Function('return '+html.match(/const Q=(\[[\s\S]*?\]\]);/)[1])(),T=Function('return '+html.match(/const T=(\{.*?\});/)[1])();
+    slots=tqSlots({Q,T,doc:new DOMParser().parseFromString(html,'text/html')});by=new Map(slots.map(s=>[s.id,s]));src=new Map(slots.map(s=>[s.id,s.get()]));
+    for(const f of pubs()){const s=by.get(f.id);if(s&&s.get()===f.from)s.set(f.to)}
+    // 公開された下書きは片づけ、元の文が変わっていたら合わせ直す
+    drafts=tqDrafts().filter(d=>by.has(d.id)&&by.get(d.id).get()!==d.to).map(d=>({...d,from:by.get(d.id).get()}));store();
+    $('g').innerHTML='<option value="">すべての種類</option>'+[...new Set(slots.map(s=>s.group))].map(g=>`<option>${g}</option>`).join('');
+    $('k').innerHTML='<option value="">すべての一字</option>'+[...TQ_KI].map(k=>`<option>${k}</option>`).join('');
+    if(!slots.some(s=>pending(s.id)))tab='all';
+    draw();
+  }catch(e){console.error(e);$('count').textContent='文章を読み込めませんでした。通信を確かめて、もう一度開いてください。'}
+})();
+}</script>
+</body></html>
