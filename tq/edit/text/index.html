@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>TQ 文章一覧</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141216);--ink:light-dark(#1b181d,#f2eef3);--sub:light-dark(#625c66,#b3abb8);--line:light-dark(#ddd8e0,#38333c);--c:light-dark(#1f6b4a,#7fcfa9);--soft:light-dark(#edf4f0,#1d2822);--mark:light-dark(#fff3c4,#4a3f10)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+main{max-width:960px;margin:auto;padding:0 16px 80px}
+h1{font-size:24px;margin:18px 0 4px}p{margin:0}.sub{color:var(--sub);font-size:14px}
+button,select,input,.btn{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 14px;text-decoration:none;display:inline-flex;align-items:center}
+button{cursor:pointer}input,select{font-size:16px;display:inline-block}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.row [aria-pressed=true]{background:light-dark(#1f6b4a,#2b7d59);color:#fff;border-color:transparent;font-weight:700}
+#q{flex:1 1 220px}
+#toc{display:flex;flex-wrap:wrap;gap:4px 14px;margin:14px 0;padding:10px 14px;background:var(--soft);border-radius:4px}
+#toc:empty{display:none}#toc a{color:var(--c);font-weight:700;padding:6px 0}
+section h2{font-size:22px;margin:34px 0 0;padding-bottom:6px;border-bottom:3px solid var(--c)}
+section h3{font-size:16px;margin:20px 0 2px;color:var(--c)}
+section>div{content-visibility:auto;contain-intrinsic-size:auto 600px}
+.t{display:grid;grid-template-columns:15em minmax(0,1fr);gap:0 16px;padding:8px 6px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+h3+.t{border-top:0}.t:hover{background:var(--soft)}
+.t small{font-size:14px;color:var(--sub);line-height:1.9}.t.d span{background:var(--mark)}
+#up{position:fixed;right:14px;bottom:14px}
+@media(max-width:600px){.t{grid-template-columns:1fr}.t small{line-height:1.5}}
+@media print{.row,#toc,#up,#lead{display:none}section>div{content-visibility:visible}}
+</style></head><body><main id="top">
+<h1>TQ 文章一覧</h1>
+<p id="lead" class="sub">アプリに出る文章を、いま公開されている内容で並べています。文を押すと、推敲ページで書き直せます。</p>
+<div class="row"><button data-v="group">種類ごと</button><button data-v="ki">一字ごと</button><a class="btn" href="../">推敲ページへ</a></div>
+<div class="row"><input id="q" type="search" placeholder="言葉で絞り込む" aria-label="言葉で絞り込む"><select id="g" aria-label="種類"></select><select id="k" aria-label="一字"></select></div>
+<p id="count" class="sub" role="status">読み込んでいます…</p>
+<div class="row"><button id="copy">表示中の文章をコピー</button><button id="txt">テキストで保存</button><button id="csv">表で保存（CSV）</button></div>
+<nav id="toc" aria-label="目次"></nav>
+<div id="out"></div>
+<a class="btn" id="up" href="#top">上へ</a>
+</main>
+<script>{
+const $=i=>document.getElementById(i),R='../../';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const js=f=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=`${R}${f}.js?t=${Date.now()}`;s.onload=ok;s.onerror=()=>f==='fixes'?ok():ng(Error(f));document.head.append(s)});
+let all=[],view='group',shown=[];
+// 大見出しと小見出し。二人の組は、一字ごとの表示では「二人の組み合わせ」にまとめる
+const kiOf=s=>s.ki.length===1?s.ki:s.ki?'二人の組み合わせ':'共通';
+const pairOf=s=>s.ki.length===2?s.ki[0]+'×'+s.ki[1]:s.ki||'共通';
+const heads=s=>view==='group'?[s.group,pairOf(s)]:[kiOf(s),s.ki.length===2?s.group+'・'+pairOf(s):s.group];
+const label=s=>s.label===s.group?'':s.label.replace(/^.[×と].・/,'');
+function build(){
+  const q=$('q').value.trim().replace(/\s+/g,''),g=$('g').value,k=$('k').value,m=new Map();
+  for(const s of all){
+    if(g&&s.group!==g||k&&!s.ki.includes(k)||q&&!s.text.replace(/\s+/g,'').includes(q))continue;
+    const [a,b]=heads(s);if(!m.has(a))m.set(a,new Map());const n=m.get(a);if(!n.has(b))n.set(b,[]);n.get(b).push(s);
+  }
+  const order=view==='ki'?[...TQ_KI,'二人の組み合わせ','共通']:[...m.keys()];
+  return order.filter(a=>m.has(a)).map(a=>[a,[...m.get(a)]]);
+}
+function draw(){
+  shown=build();const rows=shown.flatMap(([,b])=>b.flatMap(([,l])=>l));
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  const d=rows.filter(s=>s.draft).length;
+  $('count').textContent=rows.length?`${rows.length.toLocaleString()}か所、${rows.reduce((n,s)=>n+s.text.length,0).toLocaleString()}字`+(d?`。黄色の${d}か所は、まだ公開していない下書きです。`:''):'見つかりませんでした。言葉を短くするか、絞り込みを外してください。';
+  $('toc').innerHTML=shown.length>1?shown.map(([a],i)=>`<a href="#s${i}">${esc(a)}</a>`).join(''):'';
+  $('out').innerHTML=shown.map(([a,b],i)=>`<section id="s${i}"><h2>${esc(a)}</h2>${b.map(([h,l])=>`<div><h3>${esc(h)}</h3>${l.map(s=>`<a class="t${s.draft?' d':''}" href="../#${encodeURIComponent(s.id)}"><small>${esc(label(s))}</small><span>${esc(s.text)}</span></a>`).join('')}</div>`).join('')}</section>`).join('');
+  for(const i of ['copy','txt','csv'])$(i).disabled=!rows.length;
+}
+const plain=()=>shown.map(([a,b])=>`■${a}\n\n`+b.map(([h,l])=>`【${h}】\n`+l.map(s=>(label(s)?label(s)+'：':'')+s.text).join('\n')).join('\n\n')).join('\n\n\n')+'\n';
+const table=()=>'\uFEFF'+[['種類','一字','場所','文章','住所'],...shown.flatMap(([,b])=>b.flatMap(([,l])=>l.map(s=>[s.group,s.ki,s.label,s.text,s.id])))].map(r=>r.map(c=>`"${c.replace(/"/g,'""')}"`).join(',')).join('\r\n')+'\r\n';
+function keep(text,name,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+const day=()=>{const t=new Date();return `${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`};
+$('copy').onclick=async()=>{let m='コピーしました';try{await navigator.clipboard.writeText(plain())}catch{m='コピーできませんでした。「テキストで保存」を使ってください'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='表示中の文章をコピー',2500)};
+$('txt').onclick=()=>keep(plain(),`TQ_text_${day()}.txt`,'text/plain;charset=utf-8');
+$('csv').onclick=()=>keep(table(),`TQ_text_${day()}.csv`,'text/csv;charset=utf-8');
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
+for(const i of ['q','g','k'])$(i).oninput=draw;
+(async()=>{
+  try{
+    const html=await (await fetch(R+'index.html?t='+Date.now())).text();
+    for(const f of ['fixes','textmap','nichiun','jikkuri','guide','compat','profiles','partner','revisit'])await js(f);
+    const Q=Function('return '+html.match(/const Q=(\[[\s\S]*?\]\]);/)[1])(),T=Function('return '+html.match(/const T=(\{.*?\});/)[1])();
+    const slots=tqSlots({Q,T,doc:new DOMParser().parseFromString(html,'text/html')}),by=new Map(slots.map(s=>[s.id,s]));
+    for(const f of tqValid(typeof TQ_FIXES==='undefined'?[]:TQ_FIXES)){const s=by.get(f.id);if(s&&s.get()===f.from)s.set(f.to)}
+    const dr=new Map(tqDrafts().map(d=>[d.id,d]));
+    all=slots.map(s=>{const t=s.get(),d=dr.get(s.id),on=d&&d.to!==t;return {id:s.id,group:s.group,ki:s.ki,label:s.label,text:on?d.to:t,draft:!!on}});
+    $('g').innerHTML='<option value="">すべての種類</option>'+[...new Set(all.map(s=>s.group))].map(g=>`<option>${g}</option>`).join('');
+    $('k').innerHTML='<option value="">すべての一字</option>'+[...TQ_KI].map(k=>`<option>${k}</option>`).join('');
+    draw();
+  }catch(e){console.error(e);$('count').textContent='文章を読み込めませんでした。通信を確かめて、もう一度開いてください。'}
+})();
+}</script>
+</body></html>

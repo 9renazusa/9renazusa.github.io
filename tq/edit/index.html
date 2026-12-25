@@ -35,7 +35,7 @@ dialog::backdrop{background:#140e20ad}dialog ol{padding-left:1.4em;margin:10px 0
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:4px;color:inherit;text-decoration:none}
 #raw{min-height:120px;font-size:13px}
 </style></head><body>
-<header><div><h1>TQ 推敲ページ</h1><p class="sub">アプリに出る文章を探して、その場で書き直せます。書き直しは下書きとしてこのブラウザに残り、「GitHubに反映する」までは、ほかの人には見えません。</p></div></header>
+<header><div><h1>TQ 推敲ページ</h1><p class="sub">アプリに出る文章を探して、その場で書き直せます。書き直しは下書きとしてこのブラウザに残り、「GitHubに反映する」までは、ほかの人には見えません。</p><p><a class="btn" href="text/" style="margin-top:10px">全部の文章を一覧で読む</a></p></div></header>
 <main>
  <div id="tabs"><button data-t="prop">直しの提案 <span id="nProp"></span></button><button data-t="all">全部の文章</button><button data-t="done">直したもの <span id="nDone"></span></button></div>
  <div id="find"><input id="q" type="search" placeholder="気になった文の一部を入れる" aria-label="文章を探す"><select id="g" aria-label="種類"></select><select id="k" aria-label="一字"></select></div>
@@ -142,7 +142,11 @@ $('close').onclick=()=>$('dlg').close();
     $('g').innerHTML='<option value="">すべての種類</option>'+[...new Set(slots.map(s=>s.group))].map(g=>`<option>${g}</option>`).join('');
     $('k').innerHTML='<option value="">すべての一字</option>'+[...TQ_KI].map(k=>`<option>${k}</option>`).join('');
     if(!slots.some(s=>pending(s.id)))tab='all';
-    draw();
+    // 一覧ページから来たら、その文を開く
+    const jump=()=>{let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch{}if(!by.has(id))return false;
+      tab='all';for(const i of ['q','g','k'])$(i).value='';$('q').value=now(id);if(!rows().some(s=>s.id===id))$('q').value='';limit=slots.length;open=id;openText=now(id);draw();$('ta').focus();$('ta').closest('article').scrollIntoView({block:'center'});return true};
+    addEventListener('hashchange',jump);
+    if(!jump())draw();
   }catch(e){console.error(e);$('count').textContent='文章を読み込めませんでした。通信を確かめて、もう一度開いてください。'}
 })();
 }</script>
