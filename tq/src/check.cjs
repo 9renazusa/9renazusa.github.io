@@ -198,3 +198,25 @@ console.log('OK 相棒6組・台詞12本、相談24場面、答え48本、60干�
   assert.equal(distinct.size,48*48);
   console.log('OK 相性78組、60干支の順列3600件、型の組み合わせ2304件');
 }
+
+{
+ const {manual,shadow,guides,score}=vm.runInNewContext(read('guide.js')+'\n({manual:TQ_MANUAL,shadow:TQ_SHADOW,guides:TQ_GUIDES,score:tqScore})');
+ assert.equal(manual.length,10);assert.equal(shadow.length,6);
+ assert.equal(Object.keys(guides).length,12);
+ for(const [j] of Q){
+  const g=guides[j];
+  for(const [key,count] of Object.entries({manual:10,shadow:6,checks:10,themes:2,tips:2})){
+    assert.equal(new Set(g[key]).size,count,j+key);
+    assert(g[key].length===count&&g[key].every(v=>v.trim()&&!/[<>]/.test(v)));
+  }
+ }
+ for(let mask=0;mask<1024;mask++){
+   const answers=Array.from({length:10},(_,i)=>!!(mask&(1<<i)));
+   const {total,points,lead}=score(answers);
+   const count=n=>n.toString(2).replace(/0/g,'').length;
+   assert.equal(total,count(mask));
+   assert.equal(points[0],count(mask&341));assert.equal(points[1],count(mask&682));
+   assert.equal(lead,points[0]===points[1]?null:points[0]>points[1]?0:1);
+ }
+ console.log('OK 取扱説明書120項目、裏の顔72場面、あるある120問、集計1024通り');
+}
