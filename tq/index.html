@@ -47,7 +47,7 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
  <p class="dot intro">気になる一字を押すと、どんな人か読めます</p>
  <div class="in">
   <h1>生まれた日の、あなたの一字</h1>
-  <p>生まれた日から、あなたの一字と型がわかります。全48通りの型別鑑定に加えて、気質や強み、弱点、恋愛、仕事など10項目を読めます。あなたの持ち味と、つい裏目に出る癖。その両方を味方にするために、今日できることを一つ。TQでは、それを「淘げどころ（よなげどころ）」と呼びます。12日後に同じ気が巡ると、前に残した記録が届きます。</p>
+  <p>生まれた日から、あなたの一字と型がわかります。「みんな」では二人の相性も占えます。全48通りの型別鑑定に加えて、気質や強み、弱点、恋愛、仕事など10項目を読めます。あなたの持ち味と、つい裏目に出る癖。その両方を味方にするために、今日できることを一つ。TQでは、それを「淘げどころ（よなげどころ）」と呼びます。12日後に同じ気が巡ると、前に残した記録が届きます。</p>
   <form id="f">
    <label for="y">年<select id="y"></select></label>
    <label for="m">月<select id="m"></select></label>
@@ -64,6 +64,20 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
  <h2 id="previewName"></h2><p id="previewQuote"></p>
  <div class="growth"><span class="dot">育つと</span><strong id="previewGrow"></strong></div><p class="dot" id="previewPartner"></p></div>
  <form method="dialog"><button>閉じる</button><button class="go" id="tryMe">自分の一字を出す</button></form>
+</dialog>
+<dialog id="bond" aria-labelledby="bondTitle">
+ <div class="consultHead"><h2 id="bondTitle">二人の相性</h2><button id="bondClose" autofocus>閉じる</button></div>
+ <div class="consultBody">
+  <div id="bondFaces"></div>
+  <h3 id="bondStrength"></h3>
+  <p class="hint" id="bondContext"></p>
+  <h4>すれ違いやすいところ</h4><p id="bondGap"></p>
+  <h4>互いに磨ける才能</h4><div id="bondLearn"></div>
+  <div id="bondAction"><b class="dot">二人の淘げどころ</b><strong id="bondTry"></strong></div>
+  <details><summary>二人の型から見るヒント</summary><div id="bondTips"></div></details>
+  <p class="hint">一字の組み合わせと、それぞれの型から読むTQ独自の相性鑑定です。二人の経験と照らし合わせてみてください。</p>
+  <button id="bondEnd">閉じる</button>
+ </div>
 </dialog>
 <dialog id="consult" aria-labelledby="consultTitle">
  <div class="consultHead"><h2 id="consultTitle"></h2><button id="consultClose" autofocus>閉じる</button></div>
@@ -200,6 +214,7 @@ html{scroll-padding-top:64px}
  </div></nav>
  <section id="profile" class="in panel" hidden>
   <h2 id="readingTitle"></h2>
+  <button id="matchFriend" aria-haspopup="dialog" hidden>自分との相性を見る</button>
   <div id="variantBox" hidden>
    <div id="variantMain"></div>
    <details id="compare"><summary id="compareTitle"></summary><div id="variants"></div></details>
@@ -213,6 +228,7 @@ html{scroll-padding-top:64px}
   <h2 id="duoTitle"></h2>
   <p>十二支で向かい合う二人。迷ったとき、相棒ならどうするか考えてみましょう。</p>
   <div class="duo" id="duo"></div>
+  <button id="matchLink">「みんな」で実際の相手との相性を見る →</button>
   <div class="row"><button id="pairTalk" class="go" aria-haspopup="dialog">二人に相談する</button><button id="pairVisit"></button></div>
  </section>
  <section id="records" class="in panel" hidden>
@@ -350,13 +366,31 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
 #list .guestDay{display:block;font-size:13px;color:var(--acc);font-weight:bold}
 #previewQuote,#previewPartner{margin-top:10px;font-size:15px}
 #previewQuote:empty,#previewPartner:empty{display:none}
-#consult{border:0;border-radius:8px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);max-height:92dvh;overscroll-behavior:contain}
-#consult::backdrop{background:#140e20ad}
+#bond{line-height:1.75;overflow-wrap:anywhere}
+#bondFaces{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+#bondFaces div{padding:10px 4px;border-radius:6px;background:color-mix(in srgb,var(--tone) 12%,var(--bg))}
+#bondFaces img{margin:auto;width:min(118px,100%)}#bondFaces span{display:block;font-size:14px}
+#bondStrength{margin:18px 0 6px;font-size:clamp(22px,5vw,29px);color:var(--acc);text-wrap:balance}
+#bond h4{margin:18px 0 3px;font-size:17px}
+#bondLearn p,#bondTips p{border-left:4px solid var(--tone);margin:10px 0;padding-left:12px}
+#bondLearn b,#bondTips b{display:block;font-size:15px;color:var(--sub)}
+#bondAction{border-radius:6px;background:var(--c);color:#fff;padding:14px 16px;margin:18px 0 8px}
+#bondAction strong{display:block;font-size:19px;line-height:1.5;margin-top:6px}
+#bondEnd{width:100%;margin:16px 0}
+#matchBox{padding:18px;background:color-mix(in srgb,var(--acc) 7%,var(--bg));border-radius:6px;margin:0 0 12px}
+#matchBox h2{margin:0 0 6px}#matchForm{margin-top:12px;gap:8px}#matchForm select{padding:0 8px}
+#matchForm button{background:var(--c);padding:0 14px}
+#matchError:empty{display:none}
+#matchFriend{margin:12px 0 0;border-color:var(--acc);color:var(--acc);font-weight:700}
+#plist [data-bond]{color:var(--acc);font-weight:700}
+@media(max-width:520px){#plist li{flex-wrap:wrap;padding:4px 0 10px}#plist .p{flex-basis:100%}#plist [data-bond]{flex:1}#matchForm button{width:100%}}
+#bond,#consult{border:0;border-radius:8px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);max-height:92dvh;overscroll-behavior:contain}
+#bond::backdrop,#consult::backdrop{background:#140e20ad}
 .consultHead,.sceneNav{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .consultHead{background:var(--c);color:white;padding:12px 20px;position:sticky;top:0;z-index:1}
 .consultHead h2{font-size:clamp(20px,4.6vw,26px)}
-#consultClose{border-color:#fffa;flex:none;font-size:14px;padding-inline:10px}
-#consultClose:focus-visible{outline-color:white}
+#bondClose,#consultClose{border-color:#fffa;flex:none;font-size:14px;padding-inline:10px}
+#bondClose:focus-visible,#consultClose:focus-visible{outline-color:white}
 .consultBody{padding:18px 20px 8px}
 .sceneNav{margin:16px 0 8px;justify-content:center;gap:26px;color:var(--acc)}
 .sceneNav button{width:48px;font-size:20px;padding:0}
@@ -384,7 +418,18 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
  <section class="in more"><h2 id="lh"></h2><p id="range" class="hint"></p><ol id="list"></ol></section>
  </div>
  <div id="people" hidden>
- <section class="in more pals" id="pals"><h2>みんなの一字</h2>
+ <section class="in more pals" id="pals"><section id="matchBox" tabindex="-1">
+   <h2>二人の相性</h2><p id="matchOwner"></p>
+   <p class="hint">下の友人一覧から「相性」を選ぶか、ここに相手の生年月日を入力してください。この欄の情報は保存せず、鑑定後に消去します。</p>
+   <form id="matchForm" autocomplete="off">
+    <label for="myr">相手の年<select id="myr"></select></label>
+    <label for="mmo">月<select id="mmo"></select></label>
+    <label for="mday">日<select id="mday"></select></label>
+    <button class="go" aria-haspopup="dialog">相性を見る</button>
+    <p class="er" id="matchError" role="alert"></p>
+   </form>
+  </section>
+  <h2>みんなの一字</h2>
   <p class="hint">友人や知人を保存しておくと、その人の一字と今日の淘げどころをすぐに見られます。</p>
   <ul id="plist"></ul>
   <p id="pmsg" role="status"></p>
@@ -411,12 +456,13 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
  </div>
 </main>
 <footer class="in notes">
- <p>TQ v1.5　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
+ <p>TQ v1.6　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
  <p>生年月日、友人のデータ、達成記録、一言メモはこのブラウザの中だけに保存します。記録は生年月日別です。同じ生年月日を入れると、以前の記録を表示します。ブラウザのデータを消したり、長いあいだ開かなかったりすると、消えることがあります。</p>
 </footer>
 
 <script src="nichiun.js" onerror="document.getElementById('loading').hidden=false"></script>
 <script src="jikkuri.js" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="compat.js?v=1.6" onerror="document.getElementById('loading').hidden=false"></script>
 <script src="profiles.js?v=1.5" onerror="document.getElementById('loading').hidden=false"></script>
 <script src="partner.js?v=1.3"></script>
 <script src="revisit.js?v=1.2"></script>
@@ -472,6 +518,7 @@ const currentRecords=()=>data.records[store.profile(birth)]??{};
 
 const opt=(s,l,a,b,step)=>{let h=`<option value="">${l}</option>`;for(let i=a;step>0?i<=b:i>=b;i+=step)h+=`<option>${i}</option>`;$(s).innerHTML=h};
 const Y=new Date().getFullYear();opt('y','----',Y,1900,-1);opt('m','--',1,12,1);opt('d','--',1,31,1);opt('py','----',Y,1900,-1);opt('pm','--',1,12,1);opt('pd','--',1,31,1);
+opt('myr','----',Y,1900,-1);opt('mmo','--',1,12,1);opt('mday','--',1,31,1);
 for(const id of ['wall0','wall']){
   $(id).innerHTML=Q.map(([j,,f,,,c],i)=>`<button data-i="${i}" aria-label="「${j}」${id==='wall0'?'の紹介を見る':'で読む'}" style="--c:${c}"><img src="icon/${f}.png" alt="" width="128" height="128"><span class="dot">${j}</span></button>`).join('');
 }
@@ -586,6 +633,7 @@ $('historyRows').onclick=e=>{
 };
 
 function draw(){
+  if(entering||page!=='people')clearMatch();
   $('start').hidden=!entering;$('me').hidden=entering;$('cancel').hidden=!birth;
   const parent=entering?$('initialBackup'):$('pals');
   if($('backup').parentElement!==parent)parent.append($('backup'));
@@ -648,6 +696,8 @@ function draw(){
     $('save').href=(here?'':SITE)+`s/${f}.png?v=1.1`;$('save').download=`TQ_${j}.png`;pic={f,tx:tx+SITE};
   }
   drawPages(q,own&&!P,partner,own?u:null);
+  $('matchFriend').hidden=!P||!own;
+  $('matchOwner').textContent=`自分（${T[unn(no(...birth))]}の${letter}）と相手の組み合わせを読みます。`;
   drawPals();
   document.querySelectorAll('#wall button').forEach((b,i)=>b.setAttribute('aria-pressed',i===q));
 }
@@ -663,7 +713,7 @@ function fold(i,k,fin,label,text,parts){
   parts.forEach(x=>$(x).hidden=shut);$(i+'fold').hidden=!fin}
 function drawPals(){
   const k=shi(base);
-  $('plist').innerHTML=people.map(p=>{const n=no(...p.b),x=shi(n),a=Q[x];return `<li><button class="p" data-id="${esc(p.id)}" style="--k:${a[5]}"${p.id===who&&view===null?' aria-current="true"':''}><span><img src="icon/${a[2]}.png" alt=""></span><span><b>${esc(p.name)}</b><small>${T[unn(n)]}の${a[0]}。今日は「${NICHIUN[a[0]][k][0]}」</small></span></button><button class="s" data-ed="${esc(p.id)}" aria-label="${esc(p.name)}を直す">直す</button><button class="s" data-rm="${esc(p.id)}" aria-label="${esc(p.name)}を消す">消す</button></li>`}).join('');
+  $('plist').innerHTML=people.map(p=>{const n=no(...p.b),x=shi(n),a=Q[x];return `<li><button class="p" data-id="${esc(p.id)}" style="--k:${a[5]}"${p.id===who&&view===null?' aria-current="true"':''}><span><img src="icon/${a[2]}.png" alt=""></span><span><b>${esc(p.name)}</b><small>${T[unn(n)]}の${a[0]}。今日は「${NICHIUN[a[0]][k][0]}」</small></span></button><button class="s" data-bond="${esc(p.id)}" aria-haspopup="dialog" aria-label="${esc(p.name)}との相性">相性</button><button class="s" data-ed="${esc(p.id)}" aria-label="${esc(p.name)}を直す">直す</button><button class="s" data-rm="${esc(p.id)}" aria-label="${esc(p.name)}を消す">消す</button></li>`}).join('');
 }
 // 日付の点検。問題があれば文を返す
 const bad=(y,m,d)=>!y||!m||!d?'年・月・日をすべて選んでください。':new Date(Date.UTC(y,m-1,d)).getUTCMonth()!==m-1?`${y}年${m}月に${d}日はありません。日を選び直してください。`:no(y,m,d)>today()?'今日より後の日付です。選び直してください。':'';
@@ -683,10 +733,48 @@ $('pf').onsubmit=e=>{e.preventDefault();const name=$('pn').value.trim(),b=PF.map
   const ok=persist();pclear();$('pmsg').textContent=ok?`${name}を保存しました。`:'保存できませんでした。';draw()};
 $('pcancel').onclick=pclear;
 $('plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {id,ed,rm}=b.dataset;
+  if(b.dataset.bond){const friend=people.find(p=>p.id===b.dataset.bond);if(friend)showBond(friend.b,friend.name);return}
   if(id){clearBackup();who=id;view=null;openPage('profile')}
   if(ed){const p=people.find(p=>p.id===ed);edit=ed;$('pn').value=p.name;PF.forEach((i,x)=>$(i).value=p.b[x]);$('pcancel').hidden=false;$('pf').querySelector('.go').textContent='直して保存';$('pn').focus()}
   if(rm){const old=people,p=people.find(p=>p.id===rm);people=people.filter(p=>p.id!==rm);if(who===rm)who=null;if(edit===rm)pclear();persist();draw();
     $('pmsg').textContent=`${p.name}を消しました。`;const u=document.createElement('button');u.textContent='元に戻す';u.onclick=()=>{people=[...people,p].sort((a,b)=>old.indexOf(a)-old.indexOf(b));persist();$('pmsg').textContent='';draw()};$('pmsg').append(u)}};
+// 相性は常に登録本人が起点。閲覧中の友人・ほかの一字から独立させる。
+const matchFields=['myr','mmo','mday'];
+function clearMatch(){
+  for(const id of matchFields)$(id).value='';
+  $('matchError').textContent='';
+}
+$('matchForm').onsubmit=e=>{
+  e.preventDefault();
+  const b=matchFields.map(id=>+$(id).value),error=bad(...b);
+  $('matchError').textContent=error;
+  if(!error){showBond(b,'相手');clearMatch()}
+};
+$('matchLink').onclick=()=>{openPage('people');$('matchBox').focus();$('matchBox').scrollIntoView({block:'start'})};
+$('matchFriend').onclick=()=>{const friend=pal();if(friend)showBond(friend.b,friend.name)};
+$('bondEnd').onclick=$('bondClose').onclick=()=>$('bond').close();
+$('bond').onclose=()=>{
+  for(const id of ['bondFaces','bondLearn','bondTips','bondStrength','bondGap','bondTry','bondContext'])$(id).textContent='';
+};
+function showBond(b,name){
+  if(typeof tqBond!=='function'||typeof TQ_VARIANTS==='undefined'){$('loading').hidden=false;return}
+  const side=(date,label)=>{
+    const n=no(...date),q=shi(n),u=unn(n),[j,,file,,,tone]=Q[q];
+    return {q,u,j,file,tone,label:esc(label),type:T[u]+'の'+j};
+  };
+  const sides=[side(birth,'自分'),side(b,name)], [a,z]=sides;
+  const {strength,gap,action}=tqBond(Q,a.q,z.q);
+  $('bondFaces').innerHTML=sides.map(s=>`<div style="--tone:${s.tone}"><b>${s.label}</b><img src="256/${s.file}.png" alt=""><span>${s.type}</span></div>`).join('<b>×</b>');
+  $('bondStrength').textContent=strength;
+  $('bondContext').textContent=a.q===z.q?(a.u===z.u?'一字も型も同じ二人。得意なことも、見落としやすいことも重なります。':'一字は同じでも型は別々。下の「二人の型から見るヒント」で違いを比べてみてください。'):Math.abs(a.q-z.q)===6?'十二支で向かい合う、TQの「相棒」同士です。':'「'+a.j+'」と「'+z.j+'」が力を合わせたときの持ち味です。';
+  $('bondGap').textContent=gap;$('bondTry').textContent=action;
+  const same=a.q===z.q&&a.u===z.u;
+  $('bondLearn').innerHTML=same?`<p style="--tone:${a.tone}"><b>二人の持ち味</b>${TQ_VARIANTS[a.j][a.u][0]}。最近この力を発揮した場面を一つずつ話し、相手の工夫を一つ借りてみましょう。</p>`:
+    sides.map((s,i)=>{const other=sides[1-i];return `<p style="--tone:${other.tone}"><b>${s.label}が${other.label}から学べること</b>${TQ_VARIANTS[other.j][other.u][0]}。${TQ_LESSONS[other.j]}</p>`}).join('');
+  $('bondTips').innerHTML=(same?[a]:sides).map(s=>`<p style="--tone:${s.tone}"><b>${same?'二人':s.label}・${s.type}</b>${JIKKURI[s.j][s.u][0]}<br>${JIKKURI[s.j][s.u][1]}。</p>`).join('');
+  $('bondTips').parentElement.open=false;
+  $('bond').showModal();$('bond').scrollTop=0;
+}
 // 初回の鑑定を終えた人は、次の起動時に今日の実践へ。
 let page='today',lastReading=null;
 const pages={today:'navToday',profile:'navProfile',pair:'navPair',records:'navRecords',people:'navPeople'};

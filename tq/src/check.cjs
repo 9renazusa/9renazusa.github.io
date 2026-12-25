@@ -181,3 +181,20 @@ console.log('OK 相棒6組・台詞12本、相談24場面、答え48本、60干�
   assert.equal(seen.size,48);assert.equal(titles.size,48);assert.equal(texts.size,48);
   console.log('OK 型別鑑定48通り、60干支、課題の対応');
 }
+
+{
+  const {bonds,lessons,bond,variants}=vm.runInNewContext(read('compat.js')+'\n'+read('profiles.js')+'\n({bonds:TQ_BONDS,lessons:TQ_LESSONS,bond:tqBond,variants:TQ_VARIANTS})');
+  assert.equal(Object.keys(bonds).length,78);
+  assert.equal(new Set(Object.values(bonds).flat()).size,234);
+  const distinct=new Set();
+  for(let i=0;i<60;i++)for(let j=0;j<60;j++){
+    const a=shi(i),b=shi(j),x=Q[a][0],y=Q[b][0];
+    const result=bond(Q,a,b);
+    assert.deepEqual(result,bond(Q,b,a));
+    assert([result.strength,result.gap,result.action].every(v=>v&&v.length>=7));
+    assert(lessons[x]&&lessons[y]&&variants[x][unn(i)]&&variants[y][unn(j)]);
+    distinct.add([x,unn(i),y,unn(j)].join('/'));
+  }
+  assert.equal(distinct.size,48*48);
+  console.log('OK 相性78組、60干支の順列3600件、型の組み合わせ2304件');
+}
