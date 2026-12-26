@@ -497,7 +497,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
  </div>
 </main>
 <footer class="in notes">
- <p>TQ v1.7　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
+ <p>TQ v1.7.1　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
  <p>生年月日、友人のデータ、達成記録、一言メモはこのブラウザの中だけに保存します。記録は生年月日別です。同じ生年月日を入れると、以前の記録を表示します。ブラウザのデータを消したり、長いあいだ開かなかったりすると、消えることがあります。</p>
 </footer>
 
@@ -510,7 +510,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
 <script src="profiles.js?v=1.5" onerror="document.getElementById('loading').hidden=false"></script>
 <script src="partner.js?v=1.3"></script>
 <script src="revisit.js?v=1.2"></script>
-<script src="records.js?v=1.2" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="records.js?v=1.7.1" onerror="document.getElementById('loading').hidden=false"></script>
 <script>{
 // 十二気：字、支、画像、あだ名、育った姿（下書き）、色（仮）
 const Q=[
@@ -806,7 +806,7 @@ function showBond(b,name){
   if(typeof tqBond!=='function'||typeof TQ_VARIANTS==='undefined'){$('loading').hidden=false;return}
   const side=(date,label)=>{
     const n=no(...date),q=shi(n),u=unn(n),[j,,file,,,tone]=Q[q];
-    return {q,u,j,file,tone,label:esc(label),type:T[u]+'の'+j};
+    return {q,u,j,file,tone,sanrin:store.sanrin(date),label:esc(label),type:T[u]+'の'+j};
   };
   const sides=[side(birth,'自分'),side(b,name)], [a,z]=sides;
   const {strength,gap,action}=tqBond(Q,a.q,z.q);

@@ -1,6 +1,32 @@
-// TQ v1.2。保存先は v1.1 と共通。メモ付きのバックアップは形式 3。
+// TQ v1.7.1。保存先は v1.1 と共通。メモ付きのバックアップは形式 3。
 function tqRecords({Q,no,shi,unn,today}){
   const key='tq-v11', profile=b=>b.join('-');
+  // 旧統合版と同じ太陽黄経の近似式。日本時間の節入り日全体を新しい支とする。
+  const offsetDays=264, mod=(n,d)=>((n%d)+d)%d;
+  function longitude(jd){
+    const t=(jd-2451545)/36525,rad=Math.PI/180;
+    const mean=mod(280.46646+36000.76983*t+0.0003032*t*t,360);
+    const m=mod(357.52911+35999.05029*t-0.0001537*t*t,360)*rad;
+    const c=(1.914602-0.004817*t-0.000014*t*t)*Math.sin(m)
+      +(0.019993-0.000101*t)*Math.sin(2*m)+0.000289*Math.sin(3*m);
+    return mod(mean+c-0.00569-0.00478*Math.sin((125.04-1934.136*t)*rad),360);
+  }
+  function sanrin(b){
+    const n=no(...b)-offsetDays;
+    const date=new Date(Date.UTC(2000,0,1+n));
+    const y=date.getUTCFullYear(),m=date.getUTCMonth()+1;
+    const jd=2451545+n-0.5+(23.999-9)/24;
+    const angle=mod(longitude(jd)-315,360);
+    // 立春（315度）を起点に寅月から30度ごと。1月は前年、2月は立春前のみ前年。
+    const year=y-Number(m===1||(m===2&&angle>180));
+    return {baseDate:date.toISOString().slice(0,10),year:Q[mod(year-4,12)][1],
+      month:Q[(2+Math.floor(angle/30))%12][1],day:Q[shi(n)][1]};
+  }
+  // 本人と保存済みの友人だけを対象にする。毎回生年月日から導出し、外部の値は採用しない。
+  function wheels(data){
+    return {version:1,offsetDays,self:data.birth?sanrin(data.birth):null,
+      people:Object.fromEntries(data.people.map(p=>[p.id,sanrin(p.b)]))};
+  }
   const daily=(n,q)=>n+'-'+Q[q][0];
   // 型別の課題を差し替えたときは、その課題の版を上げる。
   const period=(start,q,u)=>'12-'+daily(start,q)+'-'+u+'-v1';
@@ -114,12 +140,16 @@ function tqRecords({Q,no,shi,unn,today}){
     }
     return data;
   }
-  let snapshot,unreadable=false,legacy=false;
+  let snapshot,unreadable=false,legacy=false,refresh=false;
   function load(){
     const raw=k=>localStorage.getItem(k);
     try{
       snapshot=raw(key);
-      if(snapshot!==null)return parse(JSON.parse(snapshot));
+      if(snapshot!==null){
+        const saved=JSON.parse(snapshot),data=parse(saved);
+        refresh=JSON.stringify(saved.sanrin)!==JSON.stringify(wheels(data));
+        return data;
+      }
       const b=raw('tq-birth'),p=raw('tq-people'),d=raw('tq-done');
       legacy=b!==null||p!==null||d!==null;
       if(!legacy)return empty();
@@ -134,9 +164,10 @@ function tqRecords({Q,no,shi,unn,today}){
     if(unreadable)return '保存済みの情報を読み込めません。元のデータは上書きしていません。変更はこの画面だけに残ります。';
     try{
       if(localStorage.getItem(key)!==snapshot)return '別の画面で保存内容が変わりました。この画面の変更は未保存です。必要なら書き出してから再読み込みしてください。';
-      const value=JSON.stringify(data);
+      // 書き出し用の data には含めず、端末内の同じキーに一括保存する。
+      const value=JSON.stringify({...data,sanrin:wheels(data)});
       localStorage.setItem(key,value);
-      snapshot=value;
+      snapshot=value;refresh=false;
     }catch{
       return 'このブラウザに保存できません。変更はこの画面だけに残ります。閉じる前にバックアップを書き出してください。';
     }
@@ -146,6 +177,6 @@ function tqRecords({Q,no,shi,unn,today}){
     }
     return '';
   }
-  return {load,write,parse,merge,profile,daily,period,id,attach,note,history,previous,
-    needsMigration:()=>legacy||unreadable};
+  return {sanrin,load,write,parse,merge,profile,daily,period,id,attach,note,history,previous,
+    needsMigration:()=>legacy||unreadable||refresh};
 }

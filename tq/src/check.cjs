@@ -232,3 +232,42 @@ console.log('OK 相棒6組・台詞12本、相談24場面、答え48本、60干�
  for(const f of stale)console.log('注意 使われていない修正:',f.id);
  console.log(`OK 文章の修正 ${fixes.length}件（未使用${stale.length}件）、文章${slots.length}か所`);
 }
+
+// 旧統合版の264日設定。日本時間の立春・節入りの前日と当日を含む。
+{
+ const key='tq-v11', self=[1982,6,22], friend=[1900,1,1];
+ const birthAfter=iso=>{const d=new Date(Date.parse(iso+'T00:00:00Z')+264*86400000);return [d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]};
+ for(const [baseDate,year,month] of [['2024-02-03','卯','丑'],['2024-02-04','辰','寅'],['2024-03-04','辰','寅'],['2024-03-05','辰','卯'],['2024-02-29','辰','寅'],['2025-01-01','辰','子']]){
+   const birth=birthAfter(baseDate), wheels=store.sanrin(birth);
+   assert.deepEqual({...wheels},{baseDate,year,month,day:Q[shi(no(...birth))][1]});
+ }
+ assert.deepEqual({...store.sanrin(self)},{baseDate:'1981-10-01',year:'酉',month:'酉',day:'子'});
+ assert.equal(store.sanrin(friend).baseDate,'1899-04-12');
+ for(let i=no(1900,1,1);i<no(2027,1,1);i++){
+   const date=new Date(Date.UTC(2000,0,1+i));
+   const w=store.sanrin([date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate()]);
+   assert.equal(w.day,Q[shi(i)][1]);
+   assert.equal(no(...w.baseDate.split('-').map(Number)),i-264);
+ }
+ const original=JSON.stringify(state);
+ memory.set(key,original);
+ const s=make(),data=s.load();
+ assert(s.needsMigration());
+ blocked=true;assert(s.write(data));blocked=false;assert.equal(memory.get(key),original);
+ assert.equal(s.write(data),'');
+ const saved=()=>JSON.parse(memory.get(key)).sanrin;
+ assert.equal(saved().offsetDays,264);assert.equal(saved().version,1);
+ assert.equal(JSON.stringify(data),original);
+ const again=make(),loaded=again.load();
+ assert(!again.needsMigration());assert(!('sanrin' in loaded));
+ const pid=loaded.people[0].id;
+ loaded.birth=self;loaded.people[0].b=friend;
+ assert.equal(again.write(loaded),'');
+ assert.deepEqual(saved().self,{...s.sanrin(self)});
+ assert.deepEqual(saved().people[pid],{...s.sanrin(friend)});
+ loaded.people=[];assert.equal(again.write(loaded),'');assert.deepEqual(saved().people,{});
+ memory.set(key,JSON.stringify({...loaded,sanrin:{version:0}}));
+ const stale=make(),fresh=stale.load();assert(stale.needsMigration());
+ assert.equal(stale.write(fresh),'');assert.equal(saved().self.year,'酉');
+ console.log('OK 三輪264日、立春・節入り、全46386日の日支、移行・更新・削除・再計算');
+}
