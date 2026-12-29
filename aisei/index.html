@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周易遁甲 挨星盤</title>
+<meta name="claude:search" content="周易遁甲（挨星法）の作盤ツール。日時を入れると年盤・月盤・日盤・時盤の天盤と地盤を九宮に並べ、方位ごとの挨星卦（六十四卦）と凶方を表示する。日盤の吉方カレンダー、時盤の一日表、卦の吉凶を自分で書き換えられる表がある。九星気学や奇門遁甲の方位盤に似た、式盤風の画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@600;700&family=Noto+Sans+JP:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かな実用書。式盤を机に置いて読む感覚
+   IDEA: 遁甲の方位盤（式盤）を刷った暦の一枚
+   PICTURE: 北が上の九宮盤。各宮に天盤/地盤と卦、凶方は朱の印
+   COLOUR+TYPE: 藍の帯・白い紙・朱の印。見出し Zen Old Mincho、本文 Noto Sans JP
+   LAYOUT: 上に藍帯（題と日時）、すぐ下に大きな盤、その下に方位表・暦・設定 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1426);--ink:light-dark(#151a33,#e9ebf5);--sub:light-dark(#5b6078,#9ca2bd);--line:light-dark(#d9dbe6,#2a3150);--ai:light-dark(#1e2a5e,#16204a);--aiink:#eef0fa;--shu:light-dark(#c8371f,#ff6a4d);--good:light-dark(#1d6b4f,#5fd1a3);--card:light-dark(#f4f5fa,#161d36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Old Mincho",serif;line-height:1.15;text-wrap:balance;margin:0}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{background:var(--ai);color:var(--aiink)}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 0;opacity:.82;max-width:60ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:end}
+.ctl label{display:grid;gap:4px;font-size:13px;opacity:.9}
+.ctl input{min-height:44px;border-radius:10px;border:1px solid #ffffff44;background:#ffffff14;color:var(--aiink);padding:0 12px;color-scheme:dark}
+.ctl button{background:#ffffff1f;color:var(--aiink);border-color:#ffffff44}
+.info{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px}
+.info b{font-weight:600}
+</style>
+<header class="band"><div class="wrap">
+  <h1>周易遁甲 挨星盤</h1>
+  <p>天盤の九星を上卦、地盤の九星を下卦として、八方位それぞれの挨星卦を出します。盤は地図と同じく北が上です。</p>
+  <div class="ctl">
+    <label>日付<input type="date" id="dt"></label>
+    <label>時刻<input type="time" id="tm"></label>
+    <button id="now">いま</button>
+    <button id="prev" aria-label="前の刻へ">◀ 前の刻</button>
+    <button id="next" aria-label="次の刻へ">次の刻 ▶</button>
+  </div>
+  <div class="info" id="info"></div>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button[aria-pressed=true]{background:var(--ai);color:var(--aiink);border-color:var(--ai)}
+.plate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;aspect-ratio:1/1;max-width:620px}
+.cell{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:clamp(6px,1.4vw,12px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.cell .dir{font-size:13px;color:var(--sub)}
+.cell .nums{font-family:"Zen Old Mincho",serif;font-size:clamp(22px,4.6vw,40px);line-height:1}
+.cell .nums small{font-size:.55em;color:var(--sub)}
+.cell .hx{font-family:"Zen Old Mincho",serif;font-size:clamp(13px,2vw,18px)}
+.cell .rk{font-size:12px}
+.cell.bad{background:repeating-linear-gradient(135deg,var(--card) 0 10px,color-mix(in srgb,var(--shu) 9%,var(--card)) 10px 20px)}
+.cell.good{border:2px solid var(--good)}
+.cell.center{background:var(--ai);color:var(--aiink);border-color:var(--ai)}
+.cell.center .dir,.cell.center .nums small{color:#c9cde6}
+.seal{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:3px;align-items:end}
+.seal span{font-size:11px;color:#fff;background:var(--shu);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.legend{font-size:13px;color:var(--sub);margin-top:10px}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.row .d{font-weight:600}
+.row .m{font-size:14px;color:var(--sub)}
+.tag{font-size:12px;border-radius:999px;padding:2px 10px;white-space:nowrap;border:1px solid currentColor}
+.tag.吉{color:var(--good)}.tag.凶{color:var(--shu)}.tag.平{color:var(--sub)}.tag.不可{color:#fff;background:var(--shu);border-color:var(--shu)}
+.note{font-size:13px;color:var(--sub);margin-top:12px}
+</style>
+<section class="band"><div class="wrap main">
+  <div>
+    <div class="tabs" id="tabs" role="group" aria-label="盤の種類"></div>
+    <div class="plate" id="plate" aria-live="polite"></div>
+    <div class="legend">各宮の大きな数字＝天盤／地盤。朱の印は凶方。緑の枠は凶方にかからず卦が「吉」の方位。</div>
+  </div>
+  <div>
+    <h2 style="font-size:24px" id="ptitle">方位ごとの読み</h2>
+    <div class="list" id="dirs"></div>
+    <p class="note" id="flightNote"></p>
+  </div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--sub);font-size:13px}
+td.n{white-space:nowrap}
+.ok{color:var(--good);font-weight:600}
+.sec h2{font-size:26px;margin-bottom:6px}
+.sec p.lead{margin:0 0 12px;color:var(--sub);font-size:14px}
+</style>
+<section class="band sec" style="background:var(--card)"><div class="wrap two">
+  <div>
+    <h2>日盤の吉方カレンダー</h2>
+    <p class="lead">選んだ日から30日分。五黄殺・暗剣殺・破と天盤五黄を除き、卦が「吉」の方位だけを並べます。日盤は1週間以上の滞在向けとされます。</p>
+    <div class="scroll"><table id="cal"><thead><tr><th>日付</th><th>九星</th><th>吉方位（卦）</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div>
+    <h2>この日の時盤</h2>
+    <p class="lead">十二刻ごとの吉方位。日帰りは日盤と重ねて選ぶのが一般的です。</p>
+    <div class="scroll"><table id="hours"><thead><tr><th>刻</th><th>九星</th><th>吉方位（卦）</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div></section>
+
+<style>
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 24px}
+.opts fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.opts legend{font-weight:600;padding:0 6px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px}
+.opts input[type=radio],.opts input[type=checkbox]{width:20px;height:20px;accent-color:var(--ai)}
+.opts input[type=number]{width:7em;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
+.opts small{color:var(--sub);display:block;font-size:13px;line-height:1.45}
+</style>
+<section class="band sec"><div class="wrap">
+  <h2>流派の設定</h2>
+  <p class="lead">既定値は公開例で検算できた組み合わせ（常に順飛・五黄は空欄・30度60度・標準時）です。設定はこのブラウザに保存されます。</p>
+  <form class="opts" id="opts">
+    <fieldset><legend>天盤の飛泊</legend>
+      <label><input type="radio" name="hf" value="always" checked>常に順飛</label>
+      <label><input type="radio" name="hf" value="takashima">陽遁は逆・陰遁は順（高島方式）</label>
+      <small>年盤・月盤は高島方式でも順飛として扱います。</small>
+    </fieldset>
+    <fieldset><legend>例外・天候</legend>
+      <label><input type="checkbox" name="ex">この盤を例外盤とする（天盤を反転）</label>
+      <label><input type="checkbox" name="rain">雨天（内藤流：天盤逆行）</label>
+      <small>例外の判定表は非公開のため手動です。雨天の盤では卦は凶として扱われます。</small>
+    </fieldset>
+    <fieldset><legend>五黄の卦</legend>
+      <label><input type="radio" name="five" value="blank" checked>空欄（卦にしない）</label>
+      <label><input type="radio" name="five" value="xiantian">その宮の先天八卦で読む</label>
+      <label><input type="radio" name="five" value="jigong">寄宮法（陽遁は巽・陰遁は乾）</label>
+    </fieldset>
+    <fieldset><legend>時刻と日付</legend>
+      <label><input type="checkbox" name="late" checked>23時以降は翌日の子刻</label>
+      <label><input type="checkbox" name="local">地方時で補正する</label>
+      <label>経度 <input type="number" name="lon" step="0.01" value="139.69"></label>
+      <small>経度1度につき4分補正。東京は139.69。</small>
+    </fieldset>
+    <fieldset><legend>凶方の扱い</legend>
+      <label><input type="checkbox" name="strict5">天盤五黄の対冲も凶とする</label>
+      <small>天盤・地盤どちらかに五黄がある方位と、その反対を使わない流儀。</small>
+    </fieldset>
+  </form>
+</div></section>
+
+<style>
+.hexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.hx-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+.hx-item b{font-family:"Zen Old Mincho",serif;font-size:17px}
+.hx-item select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.hx-item input{grid-column:1/-1;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font-size:15px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+</style>
+<section class="band sec" style="background:var(--card)"><div class="wrap">
+  <h2>挨星卦の吉凶表</h2>
+  <p class="lead">初期値は易経の一般的な卦意から付けた仮の三段階で、内藤・高島の象意表ではありません。手元の表に合わせて書き換えてください。</p>
+  <div class="bar"><button id="hxReset" type="button">初期値に戻す</button><button id="hxCopy" type="button">表をコピー（JSON）</button><span id="hxMsg" class="note" style="margin:0;align-self:center"></span></div>
+  <div class="hexgrid" id="hexgrid"></div>
+</div></section>
+
+<footer class="band" style="font-size:13px;color:var(--sub)"><div class="wrap">
+  作盤：地盤＝その盤の九星を中宮に順飛。天盤＝盤の十二支の方位にある地盤の九星を中宮に入れて飛泊。日の九星は冬至・夏至に最も近い甲子日（閏は甲午日）で陰陽遁を切り替え。節入りは太陽黄経の近似計算（誤差数分）なので、節入り前後と閏の年は手元の暦で確認してください。
+</div></footer>
+
+<script>
+// 周易遁甲（挨星法）計算エンジン
+// 依存なし。ブラウザ・Node両対応。
+(function (root) {
+  const STEMS = "甲乙丙丁戊己庚辛壬癸";
+  const BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
+  const STAR_NAMES = ["", "一白水星", "二黒土星", "三碧木星", "四緑木星", "五黄土星", "六白金星", "七赤金星", "八白土星", "九紫火星"];
+  // 洛書（後天）宮番号 → 方位
+  const PALACE_DIR = { 1: "北", 2: "南西", 3: "東", 4: "南東", 5: "中央", 6: "北西", 7: "西", 8: "北東", 9: "南" };
+  const DIR_PALACE = { "北": 1, "北東": 8, "東": 3, "南東": 4, "南": 9, "南西": 2, "西": 7, "北西": 6 };
+  const OPPOSITE = { 1: 9, 9: 1, 2: 8, 8: 2, 3: 7, 7: 3, 4: 6, 6: 4 };
+  // 十二支 → 宮（30度60度の配当）
+  const BRANCH_PALACE = [1, 8, 8, 3, 4, 4, 9, 2, 2, 7, 6, 6];
+  // 九星 → 八卦（後天八卦・洛書）
+  const STAR_TRIGRAM = { 1: "坎", 2: "坤", 3: "震", 4: "巽", 6: "乾", 7: "兌", 8: "艮", 9: "離" };
+  // 先天八卦の宮配置（五黄を先天卦で読む流儀用）
+  const XIANTIAN_AT_PALACE = { 9: "乾", 1: "坤", 3: "離", 7: "坎", 4: "兌", 8: "震", 2: "巽", 6: "艮" };
+  const TRIGRAM_IMAGE = { 乾: "天", 兌: "沢", 離: "火", 震: "雷", 巽: "風", 坎: "水", 艮: "山", 坤: "地" };
+  // 六十四卦名 [上卦][下卦]
+  const HEX = {
+    乾: { 乾: "乾為天", 兌: "天沢履", 離: "天火同人", 震: "天雷无妄", 巽: "天風姤", 坎: "天水訟", 艮: "天山遯", 坤: "天地否" },
+    兌: { 乾: "沢天夬", 兌: "兌為沢", 離: "沢火革", 震: "沢雷随", 巽: "沢風大過", 坎: "沢水困", 艮: "沢山咸", 坤: "沢地萃" },
+    離: { 乾: "火天大有", 兌: "火沢睽", 離: "離為火", 震: "火雷噬嗑", 巽: "火風鼎", 坎: "火水未済", 艮: "火山旅", 坤: "火地晋" },
+    震: { 乾: "雷天大壮", 兌: "雷沢帰妹", 離: "雷火豊", 震: "震為雷", 巽: "雷風恒", 坎: "雷水解", 艮: "雷山小過", 坤: "雷地予" },
+    巽: { 乾: "風天小畜", 兌: "風沢中孚", 離: "風火家人", 震: "風雷益", 巽: "巽為風", 坎: "風水渙", 艮: "風山漸", 坤: "風地観" },
+    坎: { 乾: "水天需", 兌: "水沢節", 離: "水火既済", 震: "水雷屯", 巽: "水風井", 坎: "坎為水", 艮: "水山蹇", 坤: "水地比" },
+    艮: { 乾: "山天大畜", 兌: "山沢損", 離: "山火賁", 震: "山雷頤", 巽: "山風蠱", 坎: "山水蒙", 艮: "艮為山", 坤: "山地剥" },
+    坤: { 乾: "地天泰", 兌: "地沢臨", 離: "地火明夷", 震: "地雷復", 巽: "地風升", 坎: "地水師", 艮: "地山謙", 坤: "坤為地" },
+  };
+
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  // ---- 暦計算 ----
+  function jdnFromYMD(y, m, d) {
+    const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+    return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+  }
+  function ymdFromJdn(j) {
+    let a = j + 32044, b = Math.floor((4 * a + 3) / 146097), c = a - Math.floor(146097 * b / 4);
+    let d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * d / 4), m = Math.floor((5 * e + 2) / 153);
+    return { y: 100 * b + d - 4800 + Math.floor(m / 10), m: m + 3 - 12 * Math.floor(m / 10), d: e - Math.floor((153 * m + 2) / 5) + 1 };
+  }
+  const dayGanzhiIndex = (jdn) => mod(jdn + 49, 60); // 0 = 甲子
+  const gzName = (i) => STEMS[i % 10] + BRANCHES[i % 12];
+
+  // 太陽視黄経（Meeus 簡略式、精度 ~0.01°）。jd は世界時ベースのユリウス日
+  function sunLongitude(jd) {
+    const T = (jd - 2451545.0) / 36525;
+    const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+    const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * Math.PI / 180;
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M) + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+    const om = (125.04 - 1934.136 * T) * Math.PI / 180;
+    return mod(L0 + C - 0.00569 - 0.00478 * Math.sin(om), 360);
+  }
+  // 日本時間の日時 → ユリウス日（UT）
+  const jdFromJST = (y, mo, d, h, mi) => jdnFromYMD(y, mo, d) - 0.5 + (h - 9 + mi / 60) / 24;
+  // 指定黄経に到達する時刻（JD）を探索
+  function findTerm(lonTarget, jdGuess) {
+    let lo = jdGuess - 20, hi = jdGuess + 20;
+    for (let i = 0; i < 60; i++) {
+      const midp = (lo + hi) / 2;
+      const diff = mod(sunLongitude(midp) - lonTarget + 180, 360) - 180;
+      if (diff < 0) lo = midp; else hi = midp;
+    }
+    return (lo + hi) / 2;
+  }
+  // JD(UT) → 日本時間の暦日JDN
+  const jstJdn = (jd) => Math.floor(jd + 0.5 + 9 / 24);
+
+  // ---- 日の九星（陰陽遁）----
+  // 規則：冬至・夏至に最も近い甲子日または甲午日が切替日。
+  // 甲子なら 陽遁=一白／陰遁=九紫 から、甲午（閏）なら 陽遁=七赤／陰遁=三碧 から始める。
+  function switchPoint(year, winter) {
+    const jd = findTerm(winter ? 270 : 90, jdnFromYMD(year, winter ? 12 : 6, 21));
+    const sj = jstJdn(jd);
+    let best = null;
+    for (let k = -16; k <= 16; k++) {
+      const j = sj + k, gi = dayGanzhiIndex(j);
+      if (gi === 0 || gi === 30) { if (best === null || Math.abs(k) < Math.abs(best - sj)) best = j; }
+    }
+    const gi = dayGanzhiIndex(best);
+    const yang = winter;
+    const start = yang ? (gi === 0 ? 1 : 7) : (gi === 0 ? 9 : 3);
+    return { jdn: best, yang, start, leap: gi === 30, solsticeJdn: sj };
+  }
+  function dayStar(jdn) {
+    const { y } = ymdFromJdn(jdn);
+    const pts = [];
+    for (const yy of [y - 1, y, y + 1]) { pts.push(switchPoint(yy, false), switchPoint(yy, true)); }
+    pts.sort((a, b) => a.jdn - b.jdn);
+    let cur = null;
+    for (const p of pts) if (p.jdn <= jdn) cur = p;
+    const dd = jdn - cur.jdn;
+    const star = cur.yang ? mod(cur.start - 1 + dd, 9) + 1 : mod(cur.start - 1 - dd, 9) + 1;
+    return { star, yang: cur.yang, switchJdn: cur.jdn, leap: cur.leap };
+  }
+
+  // ---- 年・月 ----
+  function yearMonthInfo(jd) {
+    const lon = sunLongitude(jd);
+    const { y } = ymdFromJdn(jstJdn(jd));
+    // 立春(315°)基準の年
+    let sy = y;
+    const risshun = findTerm(315, jdnFromYMD(y, 2, 4));
+    if (jd < risshun) sy = y - 1;
+    const yearGz = mod(sy - 4, 60);
+    const yearStar = mod(11 - sy, 9) || 9;
+    const mIdx = Math.floor(mod(lon - 315, 360) / 30); // 0 = 寅月
+    const monthBranch = mod(2 + mIdx, 12);
+    const yb = yearGz % 12;
+    const base = [8, 5, 2][yb % 3];
+    const monthStar = mod(base - 1 - mIdx, 9) + 1;
+    const yearStem = yearGz % 10;
+    const monthStem = mod((yearStem % 5) * 2 + 2 + mIdx, 10); // 五虎遁
+    return { solarYear: sy, yearGz, yearStar, monthIdx: mIdx, monthBranch, monthStem, monthStar, lon };
+  }
+
+  // ---- 時の九星 ----
+  function hourInfo(dayGzIdx, hourIdx, yang) {
+    const db = dayGzIdx % 12;
+    const grp = db % 3; // 子午卯酉=0, 丑辰未戌=1, 寅巳申亥=2
+    const base = yang ? [1, 4, 7][grp] : [9, 6, 3][grp];
+    const star = yang ? mod(base - 1 + hourIdx, 9) + 1 : mod(base - 1 - hourIdx, 9) + 1;
+    const stem = mod((dayGzIdx % 10 % 5) * 2 + hourIdx, 10);
+    return { star, branch: hourIdx, stem };
+  }
+
+  // ---- 盤 ----
+  function fly(center, forward) {
+    const p = {};
+    for (let i = 1; i <= 9; i++) p[i] = forward ? mod(center - 1 + (i - 5), 9) + 1 : mod(center - 1 - (i - 5), 9) + 1;
+    return p;
+  }
+
+  function trigramOf(star, palace, opt, yang) {
+    if (star !== 5) return STAR_TRIGRAM[star];
+    if (opt.fiveMode === "xiantian") return XIANTIAN_AT_PALACE[palace];
+    if (opt.fiveMode === "jigong") return yang ? "巽" : "乾";
+    return null;
+  }
+
+  // 1枚の挨星盤を作る
+  // level: "year"|"month"|"day"|"hour"; centerStar; branch: 盤の十二支; yang: 陽遁か
+  function buildPlate({ centerStar, branch, yang, level }, opt) {
+    const earth = fly(centerStar, opt.earthReverseInYin && !yang && (level === "day" || level === "hour") ? false : true);
+    const bp = BRANCH_PALACE[branch];
+    const heavenCenter = earth[bp];
+    let forward;
+    if (opt.heavenFlight === "always") forward = true;
+    else if (opt.heavenFlight === "takashima") forward = (level === "year" || level === "month") ? true : !yang; // 陽遁は逆・陰遁は順
+    else forward = true;
+    if (opt.exception) forward = !forward; // 例外盤（手動）
+    if (opt.rain) forward = false;          // 内藤流：雨天は天盤逆行
+    const heaven = fly(heavenCenter, forward);
+    const dirs = {};
+    const breakPalace = BRANCH_PALACE[mod(branch + 6, 12)];
+    let fivePalace = null;
+    for (let i = 1; i <= 9; i++) if (earth[i] === 5) fivePalace = i;
+    for (const d of Object.keys(DIR_PALACE)) {
+      const p = DIR_PALACE[d];
+      const up = trigramOf(heaven[p], p, opt, yang), lo = trigramOf(earth[p], p, opt, yang);
+      const hex = up && lo ? HEX[up][lo] : null;
+      const flags = [];
+      if (p === fivePalace) flags.push("五黄殺");
+      if (fivePalace && fivePalace !== 5 && p === OPPOSITE[fivePalace]) flags.push("暗剣殺");
+      if (p === breakPalace) flags.push("破");
+      if (heaven[p] === 5) flags.push("天盤五黄");
+      dirs[d] = { palace: p, heaven: heaven[p], earth: earth[p], upper: up, lower: lo, hex, flags };
+    }
+    return { earth, heaven, heavenCenter, heavenForward: forward, branchPalace: bp, dirs };
+  }
+
+  function compute(input, opt) {
+    // input: {y,m,d,h,mi}（日本時間）。opt.lateZiNextDay: 23時以降を翌日扱い
+    let { y, m, d, h, mi } = input;
+    if (opt.timeMode === "local" && typeof opt.longitude === "number") {
+      const total = h * 60 + mi + (opt.longitude - 135) * 4;
+      const dt = new Date(Date.UTC(y, m - 1, d, 0, 0) + total * 60000);
+      y = dt.getUTCFullYear(); m = dt.getUTCMonth() + 1; d = dt.getUTCDate(); h = dt.getUTCHours(); mi = dt.getUTCMinutes();
+    }
+    const jd = jdFromJST(y, m, d, h, mi);
+    let jdn = jdnFromYMD(y, m, d);
+    if (opt.lateZiNextDay && h >= 23) jdn += 1;
+    const ym = yearMonthInfo(jd);
+    const dgz = dayGanzhiIndex(jdn);
+    const ds = dayStar(jdn);
+    const hourIdx = Math.floor(((h + 1) % 24) / 2);
+    const hi = hourInfo(dgz, hourIdx, ds.yang);
+    const plates = {
+      year: buildPlate({ centerStar: ym.yearStar, branch: ym.yearGz % 12, yang: false, level: "year" }, opt),
+      month: buildPlate({ centerStar: ym.monthStar, branch: ym.monthBranch, yang: false, level: "month" }, opt),
+      day: buildPlate({ centerStar: ds.star, branch: dgz % 12, yang: ds.yang, level: "day" }, opt),
+      hour: buildPlate({ centerStar: hi.star, branch: hourIdx, yang: ds.yang, level: "hour" }, opt),
+    };
+    return {
+      calc: {
+        year: { gz: gzName(ym.yearGz), star: ym.yearStar },
+        month: { gz: STEMS[ym.monthStem] + BRANCHES[ym.monthBranch], star: ym.monthStar },
+        day: { gz: gzName(dgz), star: ds.star, yang: ds.yang, leap: ds.leap, switchDate: ymdFromJdn(ds.switchJdn) },
+        hour: { gz: STEMS[hi.stem] + BRANCHES[hourIdx], star: hi.star },
+        sunLon: ym.lon,
+      },
+      plates,
+    };
+  }
+
+  const api = { compute, buildPlate, fly, dayStar, switchPoint, jdnFromYMD, ymdFromJdn, dayGanzhiIndex, gzName, HEX, STAR_TRIGRAM, TRIGRAM_IMAGE, STAR_NAMES, PALACE_DIR, DIR_PALACE, BRANCHES, STEMS, sunLongitude, findTerm };
+  if (typeof module !== "undefined") module.exports = api; else root.AiseiEngine = api;
+})(this);
+
+</script>
+<script>
+// 六十四卦の初期値（易経の一般的な卦意からの仮分類。流派の挨星卦象意表ではない）
+const HEX_DEFAULT = {
+  "乾為天": ["吉", "剛健・リーダーシップ・創始"], "天沢履": ["平", "慎重に踏む・礼節"], "天火同人": ["吉", "協力・仲間・公の場"], "天雷无妄": ["平", "自然体・作為は裏目"],
+  "天風姤": ["凶", "思わぬ出会い・誘惑"], "天水訟": ["凶", "争い・訴え・対立"], "天山遯": ["凶", "退く・逃げる・衰退"], "天地否": ["凶", "閉塞・通じない"],
+  "沢天夬": ["平", "決断・切り捨て"], "兌為沢": ["吉", "喜び・会話・社交"], "沢火革": ["平", "改革・刷新"], "沢雷随": ["吉", "従う・流れに乗る"],
+  "沢風大過": ["凶", "過重・無理がかかる"], "沢水困": ["凶", "困窮・資金難"], "沢山咸": ["吉", "感応・恋愛・縁"], "沢地萃": ["吉", "人が集まる・集客"],
+  "火天大有": ["吉", "大いに得る・繁栄"], "火沢睽": ["凶", "背き合う・不和"], "離為火": ["平", "明るさ・知性・依存"], "火雷噬嗑": ["平", "障害を噛み砕く・裁き"],
+  "火風鼎": ["吉", "安定・新体制・養う"], "火水未済": ["平", "未完成・これから"], "火山旅": ["平", "旅・仮住まい・孤独"], "火地晋": ["吉", "昇進・前進"],
+  "雷天大壮": ["平", "勢い・行き過ぎ注意"], "雷沢帰妹": ["凶", "順序違い・不釣り合い"], "雷火豊": ["吉", "豊か・盛り（短期）"], "震為雷": ["平", "驚き・動揺・始動"],
+  "雷風恒": ["吉", "継続・夫婦・持続"], "雷水解": ["吉", "解放・問題解決"], "雷山小過": ["平", "小事は可・大事は不可"], "雷地予": ["吉", "準備・楽しみ・娯楽"],
+  "風天小畜": ["平", "小さく蓄える・足止め"], "風沢中孚": ["吉", "誠意・信頼"], "風火家人": ["吉", "家庭・内を整える"], "風雷益": ["吉", "利益・増える"],
+  "巽為風": ["平", "従順・行き来・迷い"], "風水渙": ["平", "散らす・解散・水難注意"], "風山漸": ["吉", "段階的進展・結婚"], "風地観": ["平", "観察・見られる"],
+  "水天需": ["平", "待つ・飲食"], "水沢節": ["平", "節度・区切り"], "水火既済": ["平", "完成・この先は下り"], "水雷屯": ["凶", "試練・悩み・立ち止まる"],
+  "水風井": ["平", "井戸・地道・供給"], "坎為水": ["凶", "険難・重なる困難"], "水山蹇": ["凶", "足止め・難渋"], "水地比": ["吉", "親しむ・協力者"],
+  "山天大畜": ["吉", "大きく蓄える・実力"], "山沢損": ["平", "損して得る・投資"], "山火賁": ["平", "飾る・見かけ"], "山雷頤": ["平", "養う・食・言葉"],
+  "山風蠱": ["凶", "腐敗・立て直し"], "山水蒙": ["平", "学び・未熟"], "艮為山": ["平", "止まる・動かない"], "山地剥": ["凶", "剥がれる・崩れる"],
+  "地天泰": ["吉", "安泰・通じ合う"], "地沢臨": ["吉", "臨む・勢いの到来"], "地火明夷": ["凶", "光が隠れる・不遇"], "地雷復": ["吉", "回復・再出発"],
+  "地風升": ["吉", "上昇・出世"], "地水師": ["平", "組織・戦い"], "地山謙": ["吉", "謙虚・人望"], "坤為地": ["平", "受容・従う・地道"],
+};
+
+</script>
+<script>
+{
+const E = AiseiEngine;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const KEY = "aisei-v1";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { saved = {}; }
+let hexTable = Object.assign({}, ...Object.keys(HEX_DEFAULT).map((k) => ({ [k]: [...HEX_DEFAULT[k]] })), saved.hex || {});
+let level = saved.level || "hour";
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ hex: hexTable, opts: readOpts(true), level })); } catch (e) {} };
+
+const pad = (n) => String(n).padStart(2, "0");
+function setNow() { const d = new Date(); $("#dt").value = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; $("#tm").value = `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function getInput() { const [y, m, d] = $("#dt").value.split("-").map(Number); const [h, mi] = ($("#tm").value || "12:00").split(":").map(Number); return { y, m, d, h, mi }; }
+
+const form = $("#opts");
+function readOpts(raw) {
+  const f = new FormData(form);
+  const o = { hf: f.get("hf"), five: f.get("five"), ex: !!f.get("ex"), rain: !!f.get("rain"), late: !!f.get("late"), local: !!f.get("local"), lon: Number(f.get("lon")) || 135, strict5: !!f.get("strict5") };
+  if (raw) return o;
+  return { heavenFlight: o.hf, fiveMode: o.five, exception: o.ex, rain: o.rain, lateZiNextDay: o.late, timeMode: o.local ? "local" : "std", longitude: o.lon, strict5: o.strict5 };
+}
+function applySavedOpts() {
+  const o = saved.opts; if (!o) return;
+  for (const el of form.elements) {
+    if (el.type === "radio") el.checked = o[el.name] === el.value;
+    else if (el.type === "checkbox") el.checked = !!o[el.name];
+    else if (el.name === "lon") el.value = o.lon;
+  }
+}
+
+const LEVELS = [["year", "年盤"], ["month", "月盤"], ["day", "日盤"], ["hour", "時盤"]];
+const GRID = ["北西", "北", "北東", "西", "中央", "東", "南西", "南", "南東"];
+const ORDER = ["北", "北東", "東", "南東", "南", "南西", "西", "北西"];
+const OPP = { 北: "南", 南: "北", 東: "西", 西: "東", 北東: "南西", 南西: "北東", 北西: "南東", 南東: "北西" };
+
+function judge(plate, opt) {
+  const out = {};
+  const five = new Set();
+  if (opt.strict5) for (const d of ORDER) { const x = plate.dirs[d]; if (x.heaven === 5) { five.add(d); five.add(OPP[d]); } }
+  for (const d of ORDER) {
+    const x = plate.dirs[d];
+    const flags = [...x.flags];
+    if (five.has(d) && !flags.includes("天盤五黄")) flags.push("五黄対冲");
+    const blocked = flags.length > 0;
+    let rank = x.hex ? hexTable[x.hex][0] : "—";
+    if (opt.rain && x.hex) rank = "凶";
+    out[d] = { ...x, flags, blocked, rank, mean: x.hex ? hexTable[x.hex][1] : "" };
+  }
+  return out;
+}
+function goodList(plate, opt) {
+  const j = judge(plate, opt);
+  return ORDER.filter((d) => !j[d].blocked && j[d].rank === "吉").map((d) => `${d}（${j[d].hex}）`);
+}
+
+function render() {
+  if (!$("#dt").value) setNow();
+  const opt = readOpts();
+  const r = E.compute(getInput(), opt);
+  const c = r.calc;
+  $("#info").innerHTML = [
+    `<span><b>年</b> ${esc(c.year.gz)}・${E.STAR_NAMES[c.year.star]}</span>`,
+    `<span><b>月</b> ${esc(c.month.gz)}・${E.STAR_NAMES[c.month.star]}</span>`,
+    `<span><b>日</b> ${esc(c.day.gz)}・${E.STAR_NAMES[c.day.star]}（${c.day.yang ? "陽遁" : "陰遁"}${c.day.leap ? "・閏" : ""}）</span>`,
+    `<span><b>時</b> ${esc(c.hour.gz)}刻・${E.STAR_NAMES[c.hour.star]}</span>`,
+  ].join("");
+  $("#tabs").innerHTML = LEVELS.map(([k, n]) => `<button type="button" data-l="${k}" aria-pressed="${k === level}">${n}</button>`).join("");
+  const plate = r.plates[level];
+  const j = judge(plate, opt);
+  const name = LEVELS.find((x) => x[0] === level)[1];
+  $("#plate").innerHTML = GRID.map((d) => {
+    if (d === "中央") return `<div class="cell center"><span class="dir">中宮</span><span class="nums">${plate.heavenCenter}<small>／${plate.earth[5]}</small></span><span class="hx">${name}</span><span class="rk">天盤${plate.heavenForward ? "順飛" : "逆飛"}</span></div>`;
+    const x = j[d];
+    const cls = x.blocked ? "bad" : x.rank === "吉" ? "good" : "";
+    return `<div class="cell ${cls}"><div class="seal">${x.flags.map((f) => `<span>${esc(f)}</span>`).join("")}</div><span class="dir">${d}</span><span class="nums">${x.heaven}<small>／${x.earth}</small></span><span class="hx">${x.hex ? esc(x.hex) : "卦なし"}</span><span class="rk">${x.hex ? esc(x.rank) : ""}</span></div>`;
+  }).join("");
+  $("#ptitle").textContent = `${name}の方位ごとの読み`;
+  $("#dirs").innerHTML = ORDER.map((d) => {
+    const x = j[d];
+    const t = x.blocked ? "不可" : x.hex ? x.rank : "平";
+    const tri = x.upper && x.lower ? `上卦${x.upper}（${E.TRIGRAM_IMAGE[x.upper]}）・下卦${x.lower}（${E.TRIGRAM_IMAGE[x.lower]}）` : "五黄のため卦なし";
+    return `<div class="row"><span class="d">${d}</span><span><b>${x.hex ? esc(x.hex) : "—"}</b> <span class="m">${esc(x.mean)}</span><br><span class="m">${tri}${x.flags.length ? "・" + x.flags.map(esc).join("・") : ""}</span></span><span class="tag ${t}">${t}</span></div>`;
+  }).join("");
+  $("#flightNote").textContent = `天盤の中宮は、${name}の十二支の方位にある地盤の${E.STAR_NAMES[plate.heavenCenter]}。${opt.rain ? "雨天設定のため天盤を逆行させ、卦はすべて凶扱いです。" : ""}`;
+
+  // 30日カレンダー
+  const base = getInput();
+  const j0 = E.jdnFromYMD(base.y, base.m, base.d);
+  let rows = "";
+  for (let i = 0; i < 30; i++) {
+    const ymd = E.ymdFromJdn(j0 + i);
+    const rr = E.compute({ ...ymd, h: 12, mi: 0 }, { ...opt, exception: false });
+    const g = goodList(rr.plates.day, { ...opt, rain: false });
+    rows += `<tr><td class="n">${ymd.m}/${ymd.d}（${esc(rr.calc.day.gz)}）</td><td class="n">${E.STAR_NAMES[rr.calc.day.star].slice(0, 2)}${rr.calc.day.yang ? "陽" : "陰"}</td><td>${g.length ? `<span class="ok">${g.map(esc).join("、")}</span>` : "なし"}</td></tr>`;
+  }
+  $("#cal tbody").innerHTML = rows;
+  // 時盤12刻
+  let hrows = "";
+  for (let k = 0; k < 12; k++) {
+    const rr = E.compute({ ...base, h: k === 0 ? 0 : 2 * k, mi: 30 }, { ...opt, exception: false, lateZiNextDay: false });
+    const g = goodList(rr.plates.hour, { ...opt, rain: false });
+    const st = k === 0 ? "23" : pad(2 * k - 1);
+    hrows += `<tr><td class="n">${E.BRANCHES[k]}刻 ${st}–${pad(2 * k + 1)}時</td><td class="n">${E.STAR_NAMES[rr.calc.hour.star].slice(0, 2)}</td><td>${g.length ? `<span class="ok">${g.map(esc).join("、")}</span>` : "なし"}</td></tr>`;
+  }
+  $("#hours tbody").innerHTML = hrows;
+}
+
+function renderHex() {
+  $("#hexgrid").innerHTML = Object.keys(HEX_DEFAULT).map((k) => {
+    const [rk, mn] = hexTable[k];
+    return `<div class="hx-item"><b>${k}</b><select data-k="${k}" aria-label="${k}の吉凶">${["吉", "平", "凶"].map((v) => `<option${v === rk ? " selected" : ""}>${v}</option>`).join("")}</select><input data-k="${k}" value="${esc(mn)}" aria-label="${k}の象意"></div>`;
+  }).join("");
+}
+
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-l]"); if (!b) return; level = b.dataset.l; save(); render(); });
+$("#now").addEventListener("click", () => { setNow(); render(); });
+function shift(dh) { const i = getInput(); const d = new Date(i.y, i.m - 1, i.d, i.h, i.mi); d.setHours(d.getHours() + dh); $("#dt").value = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; $("#tm").value = `${pad(d.getHours())}:${pad(d.getMinutes())}`; render(); }
+$("#prev").addEventListener("click", () => shift(-2));
+$("#next").addEventListener("click", () => shift(2));
+$("#dt").addEventListener("change", render);
+$("#tm").addEventListener("change", render);
+form.addEventListener("change", () => { save(); render(); });
+form.addEventListener("submit", (e) => e.preventDefault());
+$("#hexgrid").addEventListener("change", (e) => {
+  const k = e.target.dataset.k; if (!k) return;
+  if (e.target.tagName === "SELECT") hexTable[k][0] = e.target.value; else hexTable[k][1] = e.target.value;
+  save(); render();
+});
+$("#hxReset").addEventListener("click", () => { hexTable = Object.assign({}, ...Object.keys(HEX_DEFAULT).map((k) => ({ [k]: [...HEX_DEFAULT[k]] }))); save(); renderHex(); render(); $("#hxMsg").textContent = "初期値に戻しました"; });
+$("#hxCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(hexTable, null, 1)); $("#hxMsg").textContent = "コピーしました"; } catch (e) { $("#hxMsg").textContent = "コピーできませんでした"; } });
+
+applySavedOpts();
+setNow();
+renderHex();
+render();
+}
+</script>
+</body>
+</html>
