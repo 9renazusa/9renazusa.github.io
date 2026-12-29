@@ -1,0 +1,43 @@
+name: HORA checks
+on:
+  push:
+    paths:
+      - 'hora/**'
+      - '.github/workflows/hora-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned engine in temporary directory
+        run: npm install --prefix "$RUNNER_TEMP/hora" --ignore-scripts --no-audit --no-fund --package-lock=false thai-astrology@0.4.0
+      - name: Verify real library and application adapter
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
+          const lib=require(path.join(process.env.RUNNER_TEMP,'hora/node_modules/thai-astrology'));
+          const html=fs.readFileSync('hora/index.html','utf8');
+          const script=html.match(/<script>([\s\S]+)<\/script>/)[1];
+          const elements={};
+          const document={getElementById(id){return elements[id]??=( {value:id==='city'?'chiang':id==='mode'?'sunrise':'',innerHTML:'',textContent:'',style:{},querySelectorAll:()=>[],dataset:{}})},querySelectorAll:()=>[],addEventListener(){}};
+          const app=new Function('document','localStorage','window','testLibrary',script+`
+          const example=checkExample(testLibrary);
+          render(posOf(example),'Official example',example);
+          if(!document.getElementById('result').innerHTML.includes('タヌセート'))throw Error('Natal render failed');
+          const jp=verifyChart(testLibrary.calculateThaiHoroscope({date:exampleInput.date,time:exampleInput.time,ascendantReference:{method:'sunrise',latitude:35.6762,longitude:139.6503,utcOffsetHours:9,timePrecision:'minute'},planetaryTimeReference:{civilUtcOffsetSeconds:32400,referenceUtcOffsetSeconds:24124}}));
+          const traditional=verifyChart(testLibrary.calculateThaiHoroscope({date:exampleInput.date,time:exampleInput.time,location:{localTimeCorrectionMinutes:540-139.6503*4},planetaryTimeReference:{civilUtcOffsetSeconds:32400,referenceUtcOffsetSeconds:24124}}));
+          const sunrise=testLibrary.calculateSunrise({yearCe:2024,month:6,day:21,latitude:13.7563,longitude:100.5018,utcOffsetHours:7,method:'sunrise',timePrecision:'minute'});
+          return {asc:example.points.ascendant.sign,sun:example.points.sun.sign,lunar:example.calendar.thaiLunarDate.day,jp:jp.points.ascendant.sign,traditional:traditional.points.ascendant.sign,sunrise:sunrise.roundedTimeMinutes,taksa:taksa(3),wed:weekday('2024-09-18',1080,360,true),thu:weekday('2024-09-19',359,360,true)};
+          `);
+          const result=app(document,{getItem:()=>null,setItem(){}},{scrollTo(){}},lib);
+          assert.equal(result.asc,5);assert.equal(result.sun,4);assert.equal(result.lunar,13);assert.equal(result.sunrise,352);assert.deepEqual(result.taksa,[3,4,7,5,8,6,1,2]);assert.equal(result.wed,8);assert.equal(result.thu,8);assert.ok(result.jp>=0&&result.jp<12);assert.ok(result.traditional>=0&&result.traditional<12);
+          console.log(result);
+          NODE
