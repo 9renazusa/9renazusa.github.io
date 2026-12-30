@@ -47,7 +47,7 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
  <p class="dot intro">気になる一字を押すと、どんな人か読めます</p>
  <div class="in">
   <h1>生まれた日の、あなたの一字</h1>
-  <p>生まれた日から、あなたの一字と型がわかります。「みんな」では二人の相性も占えます。全48通りの型別鑑定に加えて、気質や強み、弱点、恋愛、仕事など10項目を読めます。あなたの持ち味と、つい裏目に出る癖。その両方を味方にするために、今日できることを一つ。TQでは、それを「淘げどころ（よなげどころ）」と呼びます。12日後に同じ気が巡ると、前に残した記録が届きます。</p>
+  <p>生まれた日でわかる、あなたの一字。その日の気と掛け合わせて、今日できることを一つ届けます。TQでは、それを「淘げどころ（よなげどころ）」と呼びます。</p>
   <form id="f">
    <label for="y">年<select id="y"></select></label>
    <label for="m">月<select id="m"></select></label>
@@ -72,10 +72,10 @@ form select{background:var(--bg);color:var(--ink);font-size:17px;min-height:50px
   <h3 id="bondStrength"></h3>
   <p class="hint" id="bondContext"></p>
   <h4>すれ違いやすいところ</h4><p id="bondGap"></p>
-  <h4>互いに磨ける才能</h4><div id="bondLearn"></div>
-  <div id="bondAction"><b class="dot">二人の淘げどころ</b><strong id="bondTry"></strong></div>
+  <h4>お互いから学べること</h4><div id="bondLearn"></div>
+  <div id="bondAction"><b class="dot">二人で試すこと</b><strong id="bondTry"></strong></div>
   <details><summary>二人の型から見るヒント</summary><div id="bondTips"></div></details>
-  <p class="hint">一字の組み合わせと、それぞれの型から読むTQ独自の相性鑑定です。二人の経験と照らし合わせてみてください。</p>
+  <p class="hint">二人の一字と型の組み合わせから読む、TQ独自の相性鑑定です。思い当たることがあるか、話のきっかけにしてみてください。</p>
   <button id="bondEnd">閉じる</button>
  </div>
 </dialog>
@@ -249,7 +249,7 @@ html{scroll-padding-top:64px}
      <div class="quizActions"><button class="go" id="grade">結果を見る</button><button id="resetQuiz">やり直す</button></div>
      <div id="quizResult" tabindex="-1" hidden>
       <strong id="quizTotal"></strong><div id="axes"></div><p id="quizAdvice"></p>
-      <p class="hint">数字は今の自分に当てはまると感じた数です。能力の高さや成長度を表すものではありません。</p>
+      <p class="hint">数字は、自分に当てはまると感じた数です。能力の高さや、成長の度合いを表すものではありません。</p>
       <button id="revise">回答を見直す ↑</button>
      </div>
     </div>
@@ -261,7 +261,7 @@ html{scroll-padding-top:64px}
    <details id="compare"><summary id="compareTitle"></summary><div id="variants"></div></details>
   </div>
   <h3 id="sharedTitle"></h3>
-  <p class="hint">ここからは同じ一字に共通する10項目です。TQ独自の読み解きを、自分の経験と照らし合わせてみてください。</p>
+  <p class="hint">ここからは、同じ一字の人に共通する10項目です。自分に当てはまるか、思い出しながら読んでみてください。</p>
   <div id="reading"></div>
   <button id="practice" class="go">今日の淘げどころへ →</button>
  </section>
@@ -310,7 +310,7 @@ html{scroll-padding-top:64px}
    <label for="memo" id="memoLabel"></label>
    <textarea id="memo" rows="2" maxlength="120" placeholder="誰に、何をして、どう感じた？" aria-describedby="privacy" autocomplete="off" spellcheck="false"></textarea>
    <div class="memoTools"><span class="hint" id="memoState"></span><button id="eraseNote" hidden>メモを消す</button><button id="undoNote" hidden>元に戻す</button></div>
-   <p id="privacy" class="hint">メモだけでも残せます。シェアには含まれません。バックアップには含まれます。</p>
+   <p id="privacy" class="hint">メモだけでも残せます。シェアには出ませんが、バックアップには入ります。</p>
   </details>
   <a id="share" target="_blank" rel="noopener">結果をシェア（X用）</a>
   <button id="pic">画像つきで送る</button><a id="save" target="_blank" rel="noopener">画像を保存</a>
@@ -461,7 +461,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
  <div id="people" hidden>
  <section class="in more pals" id="pals"><section id="matchBox" tabindex="-1">
    <h2>二人の相性</h2><p id="matchOwner"></p>
-   <p class="hint">下の友人一覧から「相性」を選ぶか、ここに相手の生年月日を入力してください。この欄の情報は保存せず、鑑定後に消去します。</p>
+   <p class="hint">下の友人一覧から「相性」を選ぶか、ここに相手の生年月日を入れてください。この欄に入れた生年月日は保存されず、結果を出したあとに消えます。</p>
    <form id="matchForm" autocomplete="off">
     <label for="myr">相手の年<select id="myr"></select></label>
     <label for="mmo">月<select id="mmo"></select></label>
@@ -483,7 +483,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
    <p class="er" id="perr" role="alert"></p>
   </form>
   <details id="backup"><summary id="backupTitle">バックアップと引っ越し</summary>
-   <p class="hint">以前に書き出した文字を下に貼り付けると、復元する内容を選べます。旧版にも対応しています。</p>
+   <p class="hint">前に書き出した文字を下に貼り付けると、元に戻す内容を選べます。古い版のデータも使えます。</p>
    <p class="hint">本人の生年月日、友人の情報、過去に入力した生年月日ごとの達成記録と一言メモが含まれます。人に渡さず、大切に保管してください。</p>
    <label for="bk" class="hint">バックアップデータ</label><textarea id="bk" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
    <div class="row"><button id="bin">復元内容を確認</button><button id="bout">書き出してコピー</button></div>
@@ -497,20 +497,20 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
  </div>
 </main>
 <footer class="in notes">
- <p>TQ v1.7.1　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
+ <p>TQ v1.8　今日の淘げどころ。日付は、お使いの端末の午前0時で切り替わります。</p>
  <p>生年月日、友人のデータ、達成記録、一言メモはこのブラウザの中だけに保存します。記録は生年月日別です。同じ生年月日を入れると、以前の記録を表示します。ブラウザのデータを消したり、長いあいだ開かなかったりすると、消えることがあります。</p>
 </footer>
 
 <script src="fixes.js"></script>
-<script src="textmap.js"></script>
-<script src="nichiun.js" onerror="document.getElementById('loading').hidden=false"></script>
-<script src="jikkuri.js" onerror="document.getElementById('loading').hidden=false"></script>
-<script src="guide.js?v=1.7" onerror="document.getElementById('loading').hidden=false"></script>
-<script src="compat.js?v=1.6" onerror="document.getElementById('loading').hidden=false"></script>
-<script src="profiles.js?v=1.5" onerror="document.getElementById('loading').hidden=false"></script>
-<script src="partner.js?v=1.3"></script>
-<script src="revisit.js?v=1.2"></script>
-<script src="records.js?v=1.7.1" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="textmap.js?v=1.8"></script>
+<script src="nichiun.js?v=1.8" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="jikkuri.js?v=1.8" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="guide.js?v=1.8" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="compat.js?v=1.8" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="profiles.js?v=1.8" onerror="document.getElementById('loading').hidden=false"></script>
+<script src="partner.js?v=1.8"></script>
+<script src="revisit.js?v=1.8"></script>
+<script src="records.js?v=1.8" onerror="document.getElementById('loading').hidden=false"></script>
 <script>{
 // 十二気：字、支、画像、あだ名、育った姿（下書き）、色（仮）
 const Q=[
@@ -606,7 +606,7 @@ function drawJournal(n,q,u,start,done){
   }
   const last=n===base&&done[store.period(start-12,q,u)];
   $('lastCycle').hidden=!last;
-  $('lastCycle').textContent=last?`前の周期（${md(start-12)}〜${md(start-1)}）に「できた」を記録しました。`+(done[store.period(start,q,u)]?'今期も一つ、積み重ねました。':'今度は、どんな場面で試してみよう？'):'';
+  $('lastCycle').textContent=last?`前の周期（${md(start-12)}〜${md(start-1)}）に「できた」を記録しました。`+(done[store.period(start,q,u)]?'今回も一つ、できました。':'今度は、どんな場面で試してみよう？'):'';
   $('memoBox').hidden=n>base;
   if(editingDay!==n){
     $('memoBox').open=false;undoText='';
@@ -688,9 +688,9 @@ function draw(){
   const pending=Object.keys(data.pending);
   const letter=birth&&Q[shi(no(...birth))][0];
   $('pendingInfo').hidden=!pending.length;
-  $('pendingInfo').textContent=`旧版の記録が${pending.length}件、本人未確認のまま残っています。該当する生年月日を入力すると、同じ一字の記録を引き継げます。`;
+  $('pendingInfo').textContent=`前の版で残した記録が${pending.length}件、まだ誰のものか決まっていません。その人の生年月日を入れると、同じ一字の記録を引き継げます。`;
   $('attach').hidden=entering||!pending.some(k=>k.endsWith('-'+letter))||!!who||(view!==null&&view!==mine());
-  $('attach').textContent=birth?`旧版の「${letter}」の記録を本人に引き継ぐ`:'';
+  $('attach').textContent=birth?`前の版の「${letter}」の記録を、この人に引き継ぐ`:'';
   if(entering){hideJournal();document.documentElement.style.setProperty('--c','#1f6b4a');return}
   const done=currentRecords();
   const B=bd(),P=pal(),me=mine(),q=view??me,[j,s,f,nick,grow,c]=Q[q],n=base+off,k=shi(n),t=NICHIUN[j][k];
@@ -710,8 +710,8 @@ function draw(){
   const bn=no(...B),u=unn(bn),own=q===me,c0=n-((k-q)%12+12)%12,sk=store.period(c0,q,u);
   const card=x=>`<div class="ty"><h3>${T[x]}の${j}</h3><p>${JIKKURI[j][x][0]}</p><strong>${JIKKURI[j][x][1]}</strong></div>`;
   $('type').hidden=!own;$('type').textContent=T[u]+'の'+j;
-  const pos=n-c0+1,when=c0>base?'周期（先読み）':c0+11<base?'周期（過去）':'今期';
-  $('sh').textContent=own?`${j}の${when}　${pos}日目／12日`:`「${j}」の四つの型`;
+  const pos=n-c0+1,when=c0>base?'これからの12日間':c0+11<base?'前の12日間':'この12日間';
+  $('sh').textContent=own?`${when}　${pos}日目`:`「${j}」の四つの型`;
   $('cycle').hidden=!own;
   $('cycle').innerHTML=Array.from({length:12},(_,i)=>`<i class="${i+1===pos?'current':i<pos?'past':''}"></i>`).join('');
   $('sp').textContent=own?`${md(c0)}〜${md(c0+11)}。「${j}」の日から始まる12日間の淘げどころです。一度できれば十分です。`:'同じ一字でも、癖の出方は生まれた日で四つに分かれます。';
@@ -720,7 +720,7 @@ function draw(){
   $('rest').hidden=!own;$('rest').firstElementChild.textContent=`ほかの型の「${j}」を読む`;
   $('sdone').hidden=!own||!!P||off>0;$('sdone').setAttribute('aria-pressed',!!done[sk]);$('sdone').textContent=done[sk]?'できた（取り消す）':'できた';$('sdone').dataset.k=sk;
   fold('s',sk,!!done[sk]&&own&&!P&&off<=0,'できた',own?JIKKURI[j][u][1]:'',['four','srow']);$('srow').hidden||=$('sdone').hidden;
-  $('how').textContent=!own?`生まれた日の十二支が「${s}」の人の一字は「${j}」です。日干との組み合わせで十二運が決まり、${Object.keys(JIKKURI[j]).map(x=>T[x]).join('・')}の四つに分かれます。`:`${P?P.name:'あなた'}の生まれた日は、暦では「${KAN[kan(bn)]}${Q[me][1]}」の日です。支の「${Q[me][1]}」で一字が、上の「${KAN[kan(bn)]}」との組み合わせで型が決まります。型は、四柱推命の十二運（${P?P.name:'あなた'}は「${u}」）を借りて、TQ独自の名前を付けたものです。よしあしの順番はありません。`;
+  $('how').textContent=!own?`生まれた日の十二支が「${s}」の人の一字は「${j}」です。さらに、その日の十干との組み合わせで型が決まり、${Object.keys(JIKKURI[j]).map(x=>T[x]).join('・')}の四つに分かれます。`:`${P?P.name:'あなた'}の生まれた日は、暦では「${KAN[kan(bn)]}${Q[me][1]}」の日です。支の「${Q[me][1]}」で一字が、上の「${KAN[kan(bn)]}」との組み合わせで型が決まります。型は、四柱推命の十二運（${P?P.name:'あなた'}は「${u}」）を借りて、TQ独自の名前を付けたものです。よしあしの順番はありません。`;
   // 一覧は今日を起点にした12日単位。型の課題の初日には目印を付ける。
   const st=base+Math.floor(off/12)*12;
   const partner=partners?.draw({q,u:own?u:null,n,base,st,friend:!!P});
@@ -815,8 +815,8 @@ function showBond(b,name){
   $('bondContext').textContent=a.q===z.q?(a.u===z.u?'一字も型も同じ二人。得意なことも、見落としやすいことも重なります。':'一字は同じでも型は別々。下の「二人の型から見るヒント」で違いを比べてみてください。'):Math.abs(a.q-z.q)===6?'十二支で向かい合う、TQの「相棒」同士です。':'「'+a.j+'」と「'+z.j+'」が力を合わせたときの持ち味です。';
   $('bondGap').textContent=gap;$('bondTry').textContent=action;
   const same=a.q===z.q&&a.u===z.u;
-  $('bondLearn').innerHTML=same?`<p style="--tone:${a.tone}"><b>二人の持ち味</b>${TQ_VARIANTS[a.j][a.u][0]}。最近この力を発揮した場面を一つずつ話し、相手の工夫を一つ借りてみましょう。</p>`:
-    sides.map((s,i)=>{const other=sides[1-i];return `<p style="--tone:${other.tone}"><b>${s.label}が${other.label}から学べること</b>${TQ_VARIANTS[other.j][other.u][0]}。${TQ_LESSONS[other.j]}</p>`}).join('');
+  $('bondLearn').innerHTML=same?`<p style="--tone:${a.tone}"><b>二人の持ち味</b>「${TQ_VARIANTS[a.j][a.u][0]}」。最近この力が出た場面を一つずつ話して、相手の工夫を一つまねしてみましょう。</p>`:
+    sides.map((s,i)=>{const other=sides[1-i];return `<p style="--tone:${other.tone}"><b>${s.label}が${other.label}から学べること</b>${other.label}の持ち味は「${TQ_VARIANTS[other.j][other.u][0]}」。${TQ_LESSONS[other.j]}</p>`}).join('');
   $('bondTips').innerHTML=(same?[a]:sides).map(s=>`<p style="--tone:${s.tone}"><b>${same?'二人':s.label}・${s.type}</b>${JIKKURI[s.j][s.u][0]}<br>${JIKKURI[s.j][s.u][1]}。</p>`).join('');
   $('bondTips').parentElement.open=false;
   $('bond').showModal();$('bond').scrollTop=0;
@@ -846,7 +846,7 @@ function drawVariants(j,u){
   };
   $('variantBox').hidden=false;
   $('variantMain').innerHTML=u?card(u)+'<button id="jumpCycle">この型の12日間の課題へ →</button>'
-    :`<strong>「${j}」の四つの型</strong><p>同じ一字でも、生まれた日の十二運によって持ち味の表れ方が変わります。</p>`;
+    :`<strong>「${j}」の四つの型</strong><p>同じ一字でも、型によって持ち味の表れ方が変わります。</p>`;
   $('compareTitle').textContent=u?'ほかの3つの型と読み比べる':'4つの型を読み比べる';
   $('variants').innerHTML=Object.keys(rows).filter(x=>x!==u).map(card).join('');
   $('compare').open=!u;
@@ -917,10 +917,10 @@ $('bin').onclick=()=>{
     const count=Object.values(incoming.records).reduce((n,v)=>n+Object.keys(v).length,0);
     const notes=Object.values(incoming.notes).reduce((n,v)=>n+Object.keys(v).length,0);
     const switchUser=b&&birth&&store.profile(b)!==store.profile(birth);
-    const legacy=raw.tq===1&&count?' 旧版の同じ一字の記録は、この生年月日に引き継ぎます。':'';
+    const legacy=raw.tq===1&&count?' 前の版で残した同じ一字の記録は、この生年月日に引き継ぎます。':'';
     $('summary').textContent=`本人${b?'は'+b.join('/')+'生まれ':'の登録なし'}。友人${incoming.people.length}人、達成${count}件、メモ${notes}件。`+
       (switchUser?'「本人の情報も復元」を選ぶと、表示する生年月日が切り替わります。':'')+
-      'この端末の記録は残り、同じ生年月日の記録だけがまとまります。'+(notes?'同じ日のメモはこの端末の内容を優先します。':'')+legacy;
+      'この端末の記録は消えません。同じ生年月日の記録は、一つにまとまります。'+(notes?'同じ日のメモはこの端末の内容を優先します。':'')+legacy;
     $('choice').hidden=false;
     $('allData').hidden=!b&&!count&&!notes&&!Object.keys(incoming.pending).length;
     $('onlyPeople').disabled=!incoming.people.length;
@@ -949,7 +949,7 @@ $('onlyPeople').onclick=()=>restore(false);
 $('attach').onclick=()=>{
   if(!birth||entering||who||(view!==null&&view!==mine()))return;
   store.attach(data,birth);const ok=persist();draw();
-  $('bmsg').textContent=ok?'旧版の記録を引き継ぎました。':'この画面だけに引き継ぎました。';
+  $('bmsg').textContent=ok?'前の版の記録を引き継ぎました。':'この画面だけに引き継ぎました。';
 };
 $('prev').onclick=()=>{off--;draw()};$('next').onclick=()=>{off++;draw()};$('now').onclick=()=>{off=0;draw()};
 const flip=k=>{
